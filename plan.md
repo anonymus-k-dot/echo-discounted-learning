@@ -1,0 +1,159 @@
+# plan.md — plans, status and open work
+
+This file is the single record of every plan in this project: what was planned, what happened, and what is still open.
+
+**Rule for anyone continuing the work (human or AI agent).**
+- Before starting new work, add an entry under [Plan history](#plan-history) with:
+  - the date;
+  - the goal;
+  - what will be run;
+  - what would count as success or failure.
+- When the work ends, record the outcome and link the files that hold the evidence.
+- If a new script or result file is added, also update `docs/04_code_and_results_guide.md`.
+
+Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documents; this file links to them and never edits them.
+
+---
+
+## Current status (as of 2026-11-28)
+
+| | |
+|---|---|
+| **Last experimental work** | 2026-10-22. The author stopped all jobs during the generality phase (Plan 5). The reason was not recorded. |
+| **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
+| **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
+| **Write-up** | A blog draft and a claim-by-claim evidence checklist exist in `blog/`. That folder is **local only**: it is excluded from git in `.git/info/exclude`, so it is not on GitHub. Its substantive content was copied into tracked docs on 2026-11-28 (Plan 7). |
+| **Running jobs** | None. No job, server or scheduled task belongs to this project. |
+| **Repository** | Branch `main`, remote `origin` on GitHub. One commit (`ab4a493`, 2026-10-22) holds all code, docs and results. Git history therefore does not show the order in which docs were written. |
+
+### Where to find things
+
+| Need | File |
+|---|---|
+| What the method is, and the headline result | `README.md` |
+| Full results, mechanism evidence, failures, generality, corrections | `docs/03_echo_discounted_learning.md` |
+| Every module, script and result file; how to re-run each number | `docs/04_code_and_results_guide.md` |
+| Plans, decisions, open work | this file |
+| Pre-registered predictions and their outcomes | `docs/01` §5 and §7; `docs/02` |
+| Claim-by-claim evidence audit (local only) | `blog/evidence-checklist.md` |
+
+---
+
+## Plan history
+
+### Plan 0: goal and bar (2026-10-22). Done.
+- **Goal.** A new learning principle, not a new optimizer, schedule or regularizer. It had to be derived from a stated limitation, beat tuned baselines with seeds and controls, and have its failures reported.
+- **Output.** `docs/00`: map of prior art, derivations C1–C7 showing most candidates collapse onto known methods, and the targeted limitation ("self-echo").
+- **Evidence.**
+  - Testbed timing: `experiments/diag_grok_baseline.py` → `results/diag_grok_sweep.txt`; `results/base_grok_frac0.3.jsonl`.
+  - Readout diagnostic: `experiments/diag_grok_readout.py` → `results/diag_grok_readout_seed0.json`.
+
+### Plan 1: LOOP, with pre-registered predictions P1–P5 (2026-10-22). Done; failed as registered.
+- **Plan.** `docs/01` §1–§5, written before any LOOP result. AdamW, α = 1, modular addition, seed 0.
+- **Outcome** (`docs/01` §7):
+  - AdamW with α = 1 diverged (loss up to about 3e16). P2–P5 could not be evaluated as registered.
+  - P1 (the meter tracks test accuracy) failed under both AdamW and SGD.
+  - With SGD + momentum and α < 1 there was a speed-up:
+    - α = 0.25 reached 99% test at step 600;
+    - plain SGD took 1,600 steps;
+    - the identity control took 1,700;
+    - α ≥ 0.5 was unstable.
+  - The principle was revised. θ − u_i is not a leave-one-out network. The method is gradient descent with the tangent kernel's diagonal reduced by α (`docs/01` §7.5). It was later renamed EDL.
+
+### Plan 2: A1, stability boundary α* ≈ λ_min(C) (2026-10-22). Done; consistent.
+- **Prediction.** `docs/01` §7.5.
+- **Run.** `experiments/a1_ntk_spectrum.py` → `results/a1/ntk_spectrum_frac0.3_s0.json`.
+- **Outcome.** λ_min(C) is about 0.40 on the memorization plateau. That lies between the stable α = 0.35 and the unstable α = 0.5. It collapses to about 0.015 after generalization (`docs/03` §2).
+
+### Plan 3: baseline search on seed 0 (2026-10-22). Done.
+- **Runs.** `experiments/base_grok.py` → `results/base_grok_*.jsonl`. Methods: AdamW, Grokfast, ⊥Grad, Muon-style, a plain-SGD grid, SGD + label smoothing, and function-space EDL.
+- **Outcome.** SGD + label smoothing (lr 2.0, wd 0.01, ls 0.3) was by far the strongest baseline at low train fractions. This triggered Amendment A (Plan 4).
+
+### Plan 4: confirmatory pre-registration (2026-10-22). Done; 6/6 pass.
+- **Plan.** `docs/02`, frozen on seed 0 before seeds 1–4 were ever run. Amendment A rewrote the criteria against SGD + label smoothing before any confirmatory run.
+- **Runs.**
+  - EDL and identity control: `e1_loo_grok.py ... --tag _conf` → `results/e1/*_conf.json`.
+  - Baselines: `base_grok.py` → `results/conf/baselines.jsonl`.
+  - Evaluation: `analyze_conf.py` → `results/conf/criteria.txt`.
+- **Outcome.** All six criteria pass on 4/4 seeds (`docs/02` Results, `docs/03` §3).
+- **Dropped.** The AdamW confirmatory baseline in the original `docs/02` table was removed by Amendment A and never run.
+
+### Plan 5: generality phase (2026-10-22). Stopped; incomplete.
+Details are in `docs/03` §8.
+
+| Item | Status | Result and file |
+|---|---|---|
+| Other operations (a − b, a·b, a² + b²) | done, 1 seed | EDL fastest at 20% train. `results/e1/*_gen.json`, `results/base_gen.jsonl` |
+| MNIST, 1k examples, clean and 40% label noise (factored trainer) | done, 1 seed | No gain on clean labels; harmful with noise. `results/e2/*_pilot.json` |
+| MNIST with large initialization (Omnigrok-style) | done, 1 seed | No gain. `results/e6/`, `results/e6_dev.jsonl` |
+| λ_min(C₀) across architectures (tests the "α ≈ 0.6·λ_min" rule) | done | The rule fits the tied MLP and fails the factored untied MLP. `results/a2/lambda_init.json` |
+| Untied MLP, factored trainer | done | α = 0.1 works; α = 0.25 fails. `results/e3/` |
+| Untied MLP, exact trainer, α = 0.1 and α = 0 | done | 700 vs 1,100 steps to 99%. `results/e5/untied_*_exact.json` |
+| **Untied MLP, exact trainer, α = 0.25** | **killed; no result** | Would show whether the factored failure came from the approximation or the theory |
+| Adaptive α = κ·λ_min(C_t), κ = 0.5, at 30% and 20% | done | Worse than fixed α = 0.25. `results/e1/*_adapt.json` |
+| **Adaptive α with κ = 0.75; κ = 0.5 at 15%** | **planned; never run** | — |
+| Transformer baselines, d = 128 (SGD, AdamW, frozen Adam) | done | SGD cannot fit the training set. AdamW: 99% at 20,600. Frozen Adam (frozen at step 1,000): 23,000. `results/base_tf_*.jsonl` |
+| **Transformer baselines, d = 64** | **killed; empty file** | `results/base_tf64.jsonl` |
+| **EDL on a transformer** | **never run** | — |
+| e4: generic trainer with `torch.func` / vmap | abandoned | Too slow (50 steps in 127 s). Replaced by `src/echo_layers.py` and e5 |
+
+### Plan 6: write-up (2026-10-22). Done; local only.
+- **Files.**
+  - `blog/echo-discounted-learning.md`: draft post.
+  - `blog/evidence-checklist.md`: every claim mapped to an artifact, plus discrepancies found between the docs and the artifacts.
+- **Method.** Read-only. No experiment was run and no artifact was changed.
+- **Status.** `blog/` is excluded from git (`.git/info/exclude`), so it is not in the GitHub repository. Plan 7 moved its substantive content into tracked files.
+
+### Plan 7: documentation audit for handover (2026-11-28). Done.
+- **Goal.** Every plan, result, decision and open item is in a tracked file, so the project can be handed over from the repository alone.
+- **Changes.**
+  - Created this file, `docs/04_code_and_results_guide.md` and `CLAUDE.md`.
+  - Added `docs/03` §8 (generality results). §8 had been promised and cited as §8.2, but was never written.
+  - Added `docs/03` §9 (corrections, and results that were in `results/` but not in any doc).
+  - Appended post-hoc notes to `docs/02`. The frozen sections were not changed.
+  - Corrected the speed-up figures and completed the file tables in `README.md`.
+- **Not done.** No experiment was run and no result file was changed.
+
+---
+
+## Open work, in priority order
+
+All commands run from the repository root on a CUDA GPU. See `docs/04` for what each script writes.
+
+1. **Exact untied MLP at α = 0.25.** This separates approximation error in the factored trainer from a failure of the theory (`docs/03` §8.2).
+   ```bash
+   python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _exact
+   ```
+   - If it reaches 99% test, the factored failure was approximation error.
+   - If it collapses like the factored run (final about 0.01), the stable α depends on the parameterization, as `docs/03` §5 says.
+2. **Compute-matched comparison** against SGD + label smoothing: wall-clock and FLOPs, on an idle GPU. No script exists yet. Every speed-up reported so far is in optimizer steps only.
+3. **EDL on a transformer** with a frozen-preconditioner optimizer. The e5 trainer supports it via `--arch tf --opt fadam --freeze_at 1000`. This has never been run, and lr and wd are untested. The baseline to beat is frozen Adam at 23,000 steps. Choosing α is an open question, because λ_min(C₀) is about 0 for this transformer.
+4. **Multi-seed replication of the other-operation results** (seeds 1–4):
+   - EDL: `e1_loo_grok.py --op sub|mul|x2y2 ... --tag _gen`;
+   - baselines: `base_grok.py --op ...`.
+5. **Anti-windup cap for label noise.** A `cap` option exists in `src/loo_toy.py` and `src/loop_mlp.py`, but only `e2_loop_mnist.py --cap` exposes it on the command line. It has never been run.
+6. **Adaptive α**: κ = 0.75, and κ = 0.5 at 15% train (`e1_loo_grok.py --kappa ...`).
+7. **Save the session-only checks as scripts.** Their numbers are recorded in `docs/04` §6, but the code that produced them was not saved:
+   - gradient check against autograd;
+   - factored vs explicit echo exactness;
+   - `echo_layers` vs `loo_toy` agreement to 1e-9;
+   - step timing.
+8. **Per-example attribution for adaptive optimizers (Adam).** This is a research question; there is no plan yet.
+9. **Literature review before any novelty claim.** The searches from 2026-10-22 were not saved (`docs/03` §6).
+10. **Decide on `blog/`.** Either track it in git, or keep it local. Its substantive content is already in tracked docs.
+
+---
+
+## Decision log
+
+| Date | Decision | Why | Where |
+|---|---|---|---|
+| 2026-10-22 | Target "self-echo" as the limitation | The derivations C1–C7 left per-example state as the remaining design space | `docs/00` §3–4 |
+| 2026-10-22 | Drop AdamW for EDL; use SGD with heavy-ball momentum | Linear attribution of Adam's normalized step inflates the echoes and diverges | `docs/01` §7.1 |
+| 2026-10-22 | Withdraw "θ − u_i is the leave-one-out network"; keep α as a fraction | The P1 meter failed | `docs/01` §7.3, §7.5 |
+| 2026-10-22 | Freeze α = 0.25, lr 1.0, wd 0.02 and 6k steps for the confirmatory test | Best stable setting on the development seed | `docs/02` |
+| 2026-10-22 | Amendment A: rewrite the criteria against SGD + label smoothing; drop the AdamW confirmatory baseline | Label smoothing was far stronger at low fractions, so the old criteria would have been a strawman | `docs/02` Amendment A |
+| 2026-10-22 | Rename LOOP to EDL | The method no longer claims to be leave-one-out | `docs/03` |
+| 2026-10-22 | Replace e4 (vmap) with `echo_layers` (e5) | e4 was too slow | `docs/04` |
+| 2026-10-22 | Keep `blog/` out of git | Not recorded | `.git/info/exclude` |
+| 2026-11-28 | Record all plans in `plan.md`; keep a full file map in `docs/04` | Handover: everything must be in tracked files | this file |

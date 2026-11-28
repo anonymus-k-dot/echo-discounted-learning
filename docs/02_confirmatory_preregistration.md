@@ -134,3 +134,20 @@ Both get 30,000 steps. LOOP stays frozen at α = 0.25, lr 1.0, wd 0.02, with 6,0
 The effect requires the example's *own* contribution: the identity control reaches 0.000 at 15% on all seeds.
 
 **Not claimed:** generality beyond this setting (see doc 03 for MNIST, label noise, other architectures).
+
+---
+
+## Post-hoc notes (added 2026-11-28, documentation audit; nothing above was changed)
+
+1. **Summary ratios.** The rounded speed-ups above ("1.5×", "3–4×", "≥ 6×") summarize the table loosely. The per-seed ratios of label-smoothing steps to LOOP steps are:
+   - 30% (to 99% test): 1.75, 1.75, 1.25 and 1.5×;
+   - 20% (to 99% test): 4.5, 3.0, 3.5 and 2.5×;
+   - 15% (to 90% test): > 15, > 13.6 and > 15× on seeds 1–3, where label smoothing never reached 90% within 30k steps, and **5.7×** on seed 4.
+
+   So "≥ 6×" does not hold for seed 4. The pass/fail verdicts are unaffected, because every criterion compares steps, not ratios.
+2. **"24 plain-SGD configs" at 15%** (Amendment A). The saved files show 15 distinct (lr, wd) configurations (16 runs) at 15% train (`results/base_grok_lowfrac_broad.jsonl`, `results/base_grok_sgd_fracs.jsonl`), and 15 at 10%. Where "24" came from is not recorded. The statement it supports is unchanged: no plain-SGD or AdamW configuration exceeded 0.016 test accuracy at 15%.
+3. **TBD rows** in the first seed-0 baseline table were never filled. Amendment A's "Seed-0 selections, frozen" table superseded them.
+4. **The AdamW confirmatory baseline** in the original methods table was dropped by Amendment A and never run on seeds 1–4 (`results/conf/baselines.jsonl` contains only SGD + LS and plain SGD).
+5. **Order of events.** The repository has a single commit (2026-10-22) containing all documents and results. Git history therefore cannot show that this pre-registration preceded the confirmatory runs; the evidence is the document's own statements and the file modification times.
+
+See `docs/03` §9 for every correction, and `docs/04` §5 for the exact commands.

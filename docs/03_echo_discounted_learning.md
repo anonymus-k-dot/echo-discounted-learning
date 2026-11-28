@@ -1,6 +1,9 @@
 # 03 — Echo-discounted learning (EDL): what was found
 
-EDL is the final form of the mechanism called LOOP in docs 01–02. This document states it, the evidence for it, and its limits. Generality results are appended in §8 as they arrive.
+EDL is the final form of the mechanism called LOOP in docs 01–02. This document states it, the evidence for it, and its limits.
+
+- §1–§7 were written on 2026-10-22.
+- §8 (generality results) and §9 (corrections, and results that were recorded but not yet reported) were added on 2026-11-28. They were compiled from the saved files in `results/`; nothing was re-run.
 
 ## 1. The principle
 
@@ -72,7 +75,7 @@ All six pre-registered criteria pass on 4/4 seeds.
 | MNIST, 1k examples, clean (factored MLP) | no gain (0.900 vs 0.900); unstable at α ≥ 0.25 late in training | Generalization does not lag memorization here, so there is no gap for the held-out signal to close. |
 | MNIST, 1k examples, 40% label noise | **harmful**: final 0.46–0.51 vs 0.65 (best epoch slightly higher) | Predicted by §2: labels the others cannot explain have a persistent discounted residual, so EDL keeps pushing them into memory (windup). |
 | 10% train, modular addition | fails, like every baseline | — |
-| Untied first layer (factored implementation) | works at α = 0.1 (99% at 700 vs SGD never within 3k); unstable at 0.25 | The stability bound depends on the parameterization; α must follow λ_min (§8.2). |
+| Untied first layer (factored implementation) | works at α = 0.1 (99% at 700); unstable at 0.25. Plain SGD in the same factored trainer did not reach 99% within 3k steps. In the exact trainer, plain SGD reached 99% at 1,100 (corrected 2026-11-28; §8.2, §9) | The stability bound depends on the parameterization; α must follow λ_min (§8.2). Whether the α = 0.25 failure comes from the factored approximation is untested. |
 
 ## 6. Novelty assessment (searches 2026-10-22; see doc 00 §5)
 
@@ -87,3 +90,153 @@ All six pre-registered criteria pass on 4/4 seeds.
 ## 7. Honest scope
 
 EDL is a new credit-assignment rule with a clear theory and a reproducible, controlled gain in one important regime: memorization that precedes generalization (grokking). It has not been shown to help ordinary supervised learning. It is harmful with label noise, and it needs a linear optimizer.
+
+---
+
+## 8. Generality results (added 2026-11-28)
+
+These runs were made on 2026-10-22, after the confirmatory test, and were stopped partway through. **Every run here uses development seed 0 only; nothing is replicated.** Thresholds count the first logged checkpoint at or above the threshold. Status of each item: `plan.md`, Plan 5.
+
+### 8.1 Other operations
+
+Same model and EDL settings as §3 (α = 0.25, lr 1.0, wd 0.02). Steps to test ≥ 99%:
+
+| Operation | Train fraction | EDL | SGD + LS (lr 2.0, wd 0.01, ls 0.3) | Plain SGD (lr 2.0, wd 0.01) |
+|---|---|---|---|---|
+| a − b | 30% | 400 | 600 | 700 |
+| a − b | 20% | 600 | 2,200 | never (final 0.955) |
+| a · b | 30% | 600 | 700 | 800 |
+| a · b | 20% | 600 | 2,200 | 3,300 |
+| a² + b² | 30% | 400 | 400 | 800 |
+| a² + b² | 20% | 600 | 1,200 | never (final 0.973) |
+
+Files: `results/e1/sgd_loo_{sub,mul,x2y2}_*_gen.json`, `results/base_gen.jsonl`, `results/e1_gen.log`.
+
+### 8.2 The α threshold across architectures, and the untied MLP
+
+`experiments/a2_lambda_init.py` measured λ_min(C₀) of the normalized per-example loss-gradient Gram matrix at initialization (`results/a2/lambda_init.json`):
+
+| Model | λ_min(C₀) | 0.6·λ_min | Observed |
+|---|---|---|---|
+| Tied MLP (main task), 30% train | 0.409 | 0.245 | α = 0.25 works; 0.5 unstable |
+| Tied MLP, 20% / 15% train | 0.443 / 0.480 | 0.27 / 0.29 | α = 0.25 works |
+| Untied-embedding MLP | 0.411 | 0.246 | factored trainer: α = 0.1 works, α = 0.25 fails |
+| MNIST MLP 784-512-512-10, 1k examples | 0.043 | 0.026 | α ≥ 0.25 degraded late; α = 0.1 gave no gain (§8.3) |
+| One-layer transformer, d = 128 / 64 | −1.5e-6 / −7.0e-6 (numerically zero) | — | EDL never run |
+
+**Hypothesis, not established:** "α ≈ 0.6·λ_min(C₀)" as a tuning-free rule.
+- It fits the tied MLP and is consistent with the MNIST null result.
+- It fails for the untied MLP in the factored trainer.
+
+**Untied MLP, factored trainer** (`experiments/e3_loop_mlp_modular.py`, one-hot inputs, 30% train, lr 1.0, wd 0.02; `results/e3/`):
+
+| Run | Steps to 99% test | Final test |
+|---|---|---|
+| EDL α = 0.02 (2k steps) | never | 0.918 |
+| EDL α = 0.1 (2k steps) | 700 | 1.000 |
+| EDL α = 0.25 (3k steps) | never | 0.012 |
+| Plain SGD, lr 1.0 (3k steps) | never (90% at 1,000) | 0.977 |
+| Plain SGD, lr 0.03 / 0.1 / 0.3 (3k steps) | never | 0.000 |
+
+**Untied MLP, exact trainer** (`experiments/e5_edl_echo.py --arch untied`, 3k steps; `results/e5/untied_*_exact.json`):
+
+| Run | Steps to 99% test | Final test |
+|---|---|---|
+| EDL α = 0.1 | 700 | 0.9995 |
+| Plain SGD (α = 0) | 1,100 | 0.996 |
+| **EDL α = 0.25** | **killed when work stopped; no result** | — |
+
+The missing exact α = 0.25 run is the one that would show whether the factored failure came from the approximation or from the theory (`plan.md`, open item 1).
+
+### 8.3 MNIST, 1,000 training examples
+
+Factored trainer, MLP 784-512-512-10, SGD lr 0.03, wd 5e-4, batch 128, 200 epochs (`results/e2/*_pilot.json`). Final test accuracy, with the best epoch in parentheses:
+
+| Labels | Ordinary SGD | EDL α = 0.10 | EDL α = 0.25 | EDL α = 0.50 | Identity control α = 0.25 |
+|---|---|---|---|---|---|
+| Clean | 0.900 (0.900) | 0.900 (0.901) | 0.840 (0.900) | 0.749 (0.909) | 0.898 |
+| 40% symmetric noise | 0.647 (0.812) | 0.459 (0.820) | 0.508 (0.829) | — | — |
+
+- There was no gain on clean labels.
+- With noisy labels, EDL's final accuracy is worse.
+- The windup reading in §5 is post hoc. The general windup analysis (`docs/01` §3b) predates these runs, but no MNIST-specific prediction was registered.
+
+### 8.4 MNIST with large initialization (a regime where generalization is reported to lag)
+
+1k examples, MLP 3×200, initialization ×4, SGD lr 1e-3, wd 0.1, batch 200, 8k steps (`results/e6/`, `results/e6_dev.jsonl`):
+
+| Method | Final test |
+|---|---|
+| Ordinary SGD | 0.897 |
+| EDL α = 0.05 / 0.10 / 0.20 | 0.898 / 0.899 / 0.900 |
+| Identity control (α = 0.1) | 0.897 |
+| SGD + LS 0.1 | 0.904 |
+
+There was no gain. Under SGD this setup lagged only mildly: test accuracy rose from 0.871 at step 1,000 to 0.897 at step 8,000.
+
+### 8.5 Adaptive α = κ·λ_min(C_t)
+
+κ = 0.5; `results/e1/*_adapt.json`. α started near 0.20–0.22 and collapsed to 0.01–0.02 once generalization began.
+
+| Train fraction | Adaptive α: steps to 99% | Fixed α = 0.25 (dev seed): steps to 99% |
+|---|---|---|
+| 30% | 600 | 400 |
+| 20% | 2,800 (90% at step 800) | 600 |
+
+The planned κ = 0.75 runs and the κ = 0.5 run at 15% were never executed.
+
+### 8.6 Transformers
+
+No EDL run on a transformer exists. Baselines only, for a one-layer, LayerNorm-free transformer with d = 128 at 30% train (`experiments/base_grok_arch.py`):
+
+| Optimizer | Outcome | File |
+|---|---|---|
+| Plain SGD, 13 settings (lr 0.1–10, wd 0.003–0.1, 10k steps) | never fits the training set (test about 0.008) | `results/base_tf_frac0.3.jsonl`, `results/base_tf_frac0.3_b.jsonl` |
+| AdamW (lr 1e-3, wd 1, 30k steps) | 99% test at step 20,600 | `results/base_tf_frac0.3_b.jsonl` |
+| Adam warmed up, then preconditioner frozen at step 1,000 (linear in the gradient, so compatible with exact attribution) | 99% test at step 23,000 | `results/base_tf_fadam.jsonl` |
+| Same, frozen at step 100 or 300 | fails | `results/base_tf_fadam.jsonl` |
+| d = 64 baselines | killed; file empty | `results/base_tf64.jsonl` |
+
+**Next step, never taken:** EDL on top of the frozen-preconditioner optimizer (`e5_edl_echo.py --arch tf --opt fadam --freeze_at 1000`). How to choose α there is open, because λ_min(C₀) ≈ 0 (§8.2).
+
+### 8.7 Implementation notes from this phase
+
+- `src/loo_generic.py` (e4, `torch.func` / vmap) was abandoned as too slow: 50 steps took 127 s (`results/e4/`).
+- It was replaced by `src/echo_layers.py` (e5). In the session, that trainer matched `src/loo_toy.py` to about 1e-9 over three steps, but this was not saved to a file (`docs/04` §6).
+
+---
+
+## 9. Corrections and previously unreported results (added 2026-11-28)
+
+### 9.1 Corrections
+
+| # | What the docs said | What the saved artifacts show | Action |
+|---|---|---|---|
+| 1 | Speed-ups "1.5×" (30%), "3–4×" (20%), "≥ 6×" to 90% (15%) (README, `docs/02` Results) | Per-seed ratios of label-smoothing steps to EDL steps: 1.75, 1.75, 1.25, 1.5× at 30%; 4.5, 3.0, 3.5, 2.5× at 20%; at 15%, > 15, > 13.6 and > 15× on three seeds (label smoothing never reached 90% in 30k steps) and **5.7×** on seed 4. "≥ 6×" is therefore wrong for one seed. | README corrected; post-hoc note added to `docs/02` |
+| 2 | "24 plain-SGD configs" at 15% (`docs/02` Amendment A) | 15 distinct (lr, wd) configs (16 runs) at 15%, and 15 distinct configs at 10%. Where "24" came from is not recorded. The conclusion is unchanged: none exceeded 0.016 test. | Note added to `docs/02` |
+| 3 | Untied MLP: "SGD never within 3k" (§5) | True only for the factored trainer. With the exact trainer, plain SGD reached 99% at 1,100. | §5 corrected |
+| 4 | §5 cited "§8.2" | §8 did not exist | §8 written |
+| 5 | Seed-0 baseline table in `docs/02` has TBD rows | Superseded by Amendment A's frozen selections; never filled | Note added to `docs/02` |
+| 6 | Docstrings of `src/loo_toy.py` and `src/loop_mlp.py` describe Adam attribution; `experiments/base_grok.py` lists only three methods | Results use the SGD path; `base_grok.py` also has `muon`, `floop` and `--opt sgd` | Documented in `docs/04` §2 and §7; code not changed |
+| 7 | α = 0.5 "reaches 0.91 test, then … collapses to about 0.25" (`docs/01` §7.4) | Peak 0.981, final 0.289 at 3k steps (`results/e1/sgd_loo_frac0.3_wd0.01_a0.5_s0.json`). The conclusion (unstable) is unchanged. | Noted here; the dated log in `docs/01` is left as written |
+
+### 9.2 Results in `results/` that were not reported in any doc
+
+1. **The AdamW identity control did not diverge.** At α = 1 it reached train 0.990 and test 0.360 by step 12,000 (`results/e1/adam_rand_frac0.3_wd1.0_a1.0_s0.json`), while own-echo EDL diverged (§5). The blow-up was specific to the example's *own* echo. That is consistent with, though not proof of, positive feedback through it.
+2. **Full α sweep** (SGD, lr 1.0, wd 0.01, 30% train, seed 0; `results/e1/sgd_*_frac0.3_wd0.01_a*_s0.json`, `results/e1_sgd_alpha.log`, `results/e1_sgd_frac0.3.log`):
+
+   | α | 0 | 0.10 | 0.15 | 0.20 | 0.25 | 0.30 | 0.35 | 0.50 | 1.00 |
+   |---|---|---|---|---|---|---|---|---|---|
+   | Steps to 99% test | 1,600 | 1,000 | 700 | 600 | 600 | 600 | 800 | never (peak 0.98, final 0.289) | never (final 0.008) |
+
+3. **Attribution invariant.** The relative error of θ ≈ decay(θ₀) + Σ u_i is 1.7% at step 800, 0.68% at 1,600 and 0.25% at 2,400 (`results/e1/sgd_std_frac0.3_wd0.01_a1.0_s0.json`). At step 0 it is 9.0. That is expected: immediate attribution books the whole momentum tail, 1/(1−μ) = 10× the first step, before it is applied.
+4. **EDL lr/wd grid at 30%** (α = 0.25, seed 0). The best configuration (lr 2.0, wd 0.01) reached 99% at step 300, and 6 of 9 configurations reached it within 600 steps.
+   - Caveat: the older filenames omit lr, so runs overwrote each other. Only 3 configurations survive as `*_grid.json`; the rest are unlabeled lines in `results/e1_sgd_loopgrid.log` (`docs/04` §7).
+   - At 20% and 15% train, the lr 2.0 configuration was unstable (final 0.401 and 0.068). This is why lr 1.0, wd 0.02 was frozen.
+5. **Logging asymmetry in the confirmatory test.** EDL logged every 200 steps and the baselines every 100. This can only delay EDL's detected threshold crossings.
+6. **Wall-clock time** (shared GPU). EDL took 134–568 s for 6k steps (about 22–95 ms per step); the baselines took 24–401 s for 30k steps (about 0.8–13 ms per step). All speed-ups in this document are in optimizer steps, not time or FLOPs.
+
+### 9.3 Not recorded anywhere
+
+- The novelty search queries and results from 2026-10-22 (§6). Only their conclusion is recorded.
+- Why the work was stopped during the generality phase.

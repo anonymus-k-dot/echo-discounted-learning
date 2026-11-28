@@ -115,3 +115,16 @@ Also to check: SOURCE (unrolled attribution) as a training-time tool, and online
 - **Spectral reading.** Write C = D^{-1/2} K D^{-1/2} for the normalized kernel. An eigendirection with eigenvalue λ is learned at rate ∝ (λ − α). Directions dominated by self-influence (example-specific memorization, small λ) are slowed or stopped; shared structure (large λ) is barely affected.
 - **Stability.** Stable iff K − αD ⪰ 0, i.e. α ≤ λ_min(C), up to weight decay and feature learning. **Prediction:** the critical α* ≈ λ_min of the normalized empirical NTK on the training set. This is to be measured.
 - **What the method is now claimed to be.** "Learn as if a fraction α of your own past influence on this example were absent" = self-influence-discounted learning, a dynamic diagonal reduction of the NTK. It no longer claims to be leave-one-out.
+
+---
+
+## 8. Post-hoc notes (added 2026-11-28, documentation audit; nothing above was changed)
+
+- **Status of P1–P5** (§5):
+  - P1 failed (§7.3).
+  - The registered configuration (AdamW, α = 1) diverged (§7.1), so P2–P5 were never evaluated in their registered form.
+  - The SGD α-sweep that replaced them is in §7.4; its full table is in `docs/03` §9.2.
+- **The §7.5 prediction** "α* ≈ λ_min(C)" was measured afterwards with `experiments/a1_ntk_spectrum.py`. λ_min(C) ≈ 0.40 on the plateau, consistent with the boundary between α = 0.35 and 0.5 (`docs/03` §2).
+- **§7.4, α = 0.5 row.** The saved run peaks at 0.981 and ends at 0.289 (`results/e1/sgd_loo_frac0.3_wd0.01_a0.5_s0.json`), not "0.91 … about 0.25". The conclusion (unstable) is unchanged.
+- **§6, novelty checks.** Web searches were run on 2026-10-22. Their conclusion is in `docs/03` §6, but the queries and results were not saved.
+- Plans and open work: `plan.md`.

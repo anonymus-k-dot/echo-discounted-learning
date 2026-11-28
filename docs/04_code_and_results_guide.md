@@ -1,0 +1,204 @@
+# 04 — Code and results guide (handover reference)
+
+Written 2026-11-28 as part of a documentation audit. It describes every module, script and result file in the repository: what each one is, how it was run, and which document uses it. No experiment was run and no result was changed to write it.
+
+Contents:
+1. Environment and conventions
+2. Source modules (`src/`)
+3. Experiment scripts (`experiments/`)
+4. Result files (`results/`)
+5. Reproducing the documented numbers
+6. Facts recorded only in the working session
+7. Pitfalls
+
+---
+
+## 1. Environment and conventions
+
+**Environment used for every recorded run** (2026-10-22):
+- Python 3.11, PyTorch 2.14.0+cu130, NumPy 2.4.4;
+- one NVIDIA RTX 5060 Laptop GPU (8 GB). This is recorded only in the session (§6).
+- The GPU was often shared by several concurrent jobs, so the recorded `secs` timings are noisy.
+
+**Conventions every script follows.**
+- **Run from the repository root.** Scripts add `src/` to `sys.path` themselves, and write to `results/...` relative to the current directory.
+- **A CUDA GPU is required.** Data and models are created on `cuda`; there is no CPU fallback.
+- **No downloads.**
+  - Modular arithmetic is generated in `src/data.py`.
+  - MNIST is read from the raw IDX files in `data/MNIST/raw/` (not in git; see the README).
+- **Seed.** On modular arithmetic, `--seed` fixes both the train/test split and the initialization.
+  - Seed 0 is the development seed.
+  - Seeds 1–4 are the confirmatory seeds (`docs/02`).
+- **Full batch.** On modular arithmetic, training is full batch unless stated otherwise, so one step is one epoch.
+
+**Names.**
+
+| Name in code or files | Meaning |
+|---|---|
+| `loo`, `loop`, `edl` (mode names) | EDL: gradient evaluated at the example's own discounted point. All three refer to the same method under its historical names. |
+| `rand` | Identity control: the echo of a fixed random other example |
+| `std` | Ordinary training. The echo is tracked only as a meter. |
+| "LOOP" in `docs/01`, `docs/02`, `criteria.txt` | EDL |
+| `--method adamw --opt sgd` in `base_grok*.py` | Plain SGD + momentum. "adamw" here only means "no special method". |
+| `--ls` | Label smoothing |
+| `kNone` in filenames | No adaptive α (`--kappa` not set) |
+
+---
+
+## 2. Source modules (`src/`)
+
+| File | What it is | Used by | Notes |
+|---|---|---|---|
+| `data.py` | `modular(p, op, train_frac, seed)` (ops: `add`, `sub`, `mul`, `x2y2`); `mnist()`; `subsample_balanced()`; `corrupt_labels()` | everything | All data are kept on the GPU |
+| `models.py` | `ModMLP`, the main model: a shared 97×128 embedding (init N(0, 1)), concatenation, 256→512 ReLU, 512→97, about 194k parameters. Also `MLP` (dense inputs) and `ModTransformer` (one layer, tokens `[a, b, =]`, LayerNorm-free, after Nanda et al.) | e1, a1, a2, baselines | |
+| `loo_toy.py` | `LOOTrainer`: exact per-example echo for `ModMLP`, with a hand-written analytic forward and backward at θ − α·u_i. Supports AdamW and SGD + momentum, the identity control, label smoothing, adaptive α (`adapt_kappa`) and an echo-norm `cap` | e1, and every confirmatory run | Stores about 2.2 GB of echoes at 30% train. **The docstring describes only the AdamW attribution**; the SGD path (gain lr/(1−μ)) was added later and is the one used for all results. `cap` was never run. |
+| `echo_layers.py` | `EchoLinear` / `EchoTable` layers, which subtract their own echo in the forward pass, and `EchoTrainer` (SGD + momentum, or a frozen-preconditioner Adam via `opt != "sgd"` and `freeze_at`). Models: `EchoMLP`, `EchoUntiedMLP`, `EchoTransformer` | e5 | Exact for any architecture built from these layers. Matched `loo_toy` to about 1e-9 (session-only, §6). |
+| `loo_generic.py` | `EchoTrainer` with `torch.func` / vmap, for any `nn.Module` | e4 | **Abandoned**: too slow (50 steps in 127 s). Superseded by `echo_layers.py`. |
+| `loop_mlp.py` | `LoopMLP` and `LoopTrainer`: a *factored* (rank-1 per layer) echo for dense-input MLPs | e2, e3, e6, a2 | First layer exact under SGD; hidden layers approximate, since they use the latest activation. **The docstring describes Adam**; Adam was inaccurate here, so results use SGD. `cap` was never run. |
+
+---
+
+## 3. Experiment scripts (`experiments/`)
+
+"stdout" means the script only prints JSON lines. The recorded `.jsonl` / `.txt` files were made by redirecting that output, for example `>> results/base_grok_ls.jsonl`.
+
+| Script | Purpose | Output | Used in |
+|---|---|---|---|
+| `diag_grok_baseline.py` | Grokking timing under AdamW, by wd and train fraction | stdout → `results/diag_grok_sweep.txt` | `docs/00`; blog Table 1 |
+| `diag_grok_readout.py` | Ridge readouts on frozen features during the plateau | `results/diag_grok_readout_seed{seed}.json` | `docs/00` §4 |
+| `e1_loo_grok.py` | **Main experiment.** EDL, ordinary training and identity control on `ModMLP` with the exact `LOOTrainer`. Options: `--opt adam\|sgd`, `--alpha`, `--kappa` (adaptive α), `--ls`, `--op`, `--meter_alphas` | `results/e1/{opt}_{mode}[_{op}]_frac…_lr…_wd…_a…_ls…_k…_s{seed}{tag}.json`; the last line printed is `FIRST {...}` | `docs/01` §7, `docs/02`, `docs/03` |
+| `base_grok.py` | Baselines on `ModMLP`. `--method`: `adamw` (with `--opt adamw\|sgd`), `grokfast`, `orthograd`, `muon`, `floop` (function-space EDL; `--alpha`, `--frate`). `--ls` for label smoothing | stdout → `results/base_grok_*.jsonl`, `results/base_gen.jsonl`, `results/conf/baselines.jsonl` | `docs/01` §7.2, `docs/02`, `docs/03` §4 |
+| `base_grok_arch.py` | A copy of `base_grok.py` with `--arch tf\|mlp`, `--d`, and `--method fadam` (Adam warmed up, then frozen at `--freeze_at`) | stdout → `results/base_tf_*.jsonl` | `docs/03` §8.6 |
+| `analyze_conf.py` | Evaluates the pre-registered criteria from `results/e1/*_conf.json` and `results/conf/baselines.jsonl` | stdout → `results/conf/criteria.txt` | `docs/02` Results |
+| `a1_ntk_spectrum.py` | Exact normalized kernel spectrum λ_min(C) along an SGD run | `results/a1/ntk_spectrum_frac{frac}_s{seed}.json` | `docs/03` §2 |
+| `a2_lambda_init.py` | λ_min(C₀) at initialization for several architectures | `results/a2/lambda_init.json` | `docs/03` §8.2 |
+| `e2_loop_mnist.py` | Factored EDL on MNIST MLPs; small sets, label noise. `--cap` available | `results/e2/{mode}_n…_noise…_….json` | `docs/03` §5, §8.3 |
+| `e3_loop_mlp_modular.py` | Factored EDL on modular arithmetic with one-hot inputs, i.e. an untied first layer | `results/e3/….json` | `docs/03` §5, §8.2 |
+| `e4_edl_generic.py` | Exact EDL via `torch.func` (`loo_generic.py`) | `results/e4/….json` | Abandoned; one smoke run |
+| `e5_edl_echo.py` | Exact EDL via `echo_layers.py`. `--arch mlp\|untied\|tf`; `--opt sgd` or a frozen Adam (any other value, with `--freeze_at`) | `results/e5/{arch}[d]_{opt}_{mode}_….json` | `docs/03` §8.2 |
+| `e6_mnist_grok.py` | MNIST with large initialization (Omnigrok-style), factored EDL | `results/e6/….json`; summary lines → `results/e6_dev.jsonl` | `docs/03` §8.4 |
+
+---
+
+## 4. Result files (`results/`)
+
+### 4.1 Filename tags (the suffix before `.json`)
+
+| Tag | Meaning |
+|---|---|
+| none (ends `_s0`) | Early exploration on seed 0. In older files the lr is **missing from the name** (§7). |
+| `_grid` | EDL lr/wd grid at 30% train (seed 0) |
+| `_meter` | Ordinary SGD run that logs the meter at several α (`--meter_alphas`) |
+| `_dev` | Development-seed runs at lower train fractions |
+| `_probe` | Runs that log the oracle cosine to the test-loss gradient (analysis only) |
+| `_conf` | **Confirmatory runs**, seeds 1–4. Some are named without `_kNone`, an older name format; `analyze_conf.py` matches both. |
+| `_gen` | Other operations (`sub`, `mul`, `x2y2`) |
+| `_adapt` | Adaptive α (`--kappa`) |
+| `_exact` | e5 exact layer-wise trainer |
+| `_pilot`, `_smoke`, `_dbg` | Pilots and debugging runs. Only `_pilot` results are reported. |
+
+### 4.2 Every file and where it is used
+
+| File | Produced by | Content | Used in |
+|---|---|---|---|
+| `diag_grok_sweep.txt` | `diag_grok_baseline.py` | AdamW grokking time by wd and fraction | `docs/00`; blog Table 1 |
+| `diag_grok_readout_seed0.json` | `diag_grok_readout.py` | Readout diagnostic | `docs/00` §4 |
+| `base_grok_frac0.3.jsonl` | `base_grok.py` | AdamW, Grokfast, ⊥Grad at 30% (12 runs) | `docs/01` §7.2 |
+| `base_grok_sgd.jsonl`, `base_grok_sgd_fine.jsonl` | `base_grok.py` | Plain-SGD lr/wd grid at 30% (9 + 15 runs; 24 distinct configs) | `docs/01` §7.2, `docs/02` |
+| `base_grok_muon.jsonl` | `base_grok.py --method muon` | Muon-style at 30% (9 runs) | `docs/02` Amendment A |
+| `base_grok_ls.jsonl` | `base_grok.py --opt sgd --ls …` | SGD + label smoothing at 30/20/15% (18 runs) | `docs/02` Amendment A |
+| `base_grok_sgd_fracs.jsonl`, `base_grok_lowfrac_broad.jsonl` | `base_grok.py` | Plain SGD and AdamW at 20/15/10% | `docs/02` Amendment A |
+| `base_grok_floop.jsonl` | `base_grok.py --method floop` | Function-space EDL at 30% and 15% (24 runs) | `docs/03` §4 (item 2) |
+| `base_gen.jsonl` | `base_grok.py --op …` | SGD and SGD + LS on sub/mul/x2y2 (12 runs) | `docs/03` §8.1 |
+| `base_tf_frac0.3.jsonl`, `base_tf_frac0.3_b.jsonl` | `base_grok_arch.py --arch tf` | Transformer, d = 128: 13 SGD settings and 2 AdamW runs | `docs/03` §8.6 |
+| `base_tf_fadam.jsonl` | `base_grok_arch.py --method fadam` | Frozen Adam, frozen at step 100 / 300 / 1,000 | `docs/03` §8.6 |
+| `base_tf64.jsonl` | — | **Empty**: the d = 64 runs were killed | — |
+| `e1/` | `e1_loo_grok.py` | 64 runs (tags in §4.1) | `docs/01`–`03` |
+| `e1_*.log` | `e1_loo_grok.py` (its final `FIRST` line; how the lines were collected is not recorded) | One `FIRST {...}` line per run, **in command order, with no configuration label** | `docs/01` §7.4; `docs/03` §9.2 |
+| `conf/baselines.jsonl` | `base_grok.py --full` | Confirmatory baselines: 3 fractions × 4 seeds × {SGD + LS 0.3, plain SGD} = 24 runs | `docs/02` Results |
+| `conf/loop_chain.log` | `e1_loo_grok.py` | `FIRST` lines of the confirmatory EDL and control chain | `docs/02` |
+| `conf/criteria.txt` | `analyze_conf.py` | **The confirmatory verdict** | `docs/02` Results, `docs/03` §3 |
+| `a1/ntk_spectrum_frac0.3_s0.json` | `a1_ntk_spectrum.py` | λ_min(C) along SGD | `docs/03` §2 |
+| `a2/lambda_init.json` | `a2_lambda_init.py` | λ_min(C₀) by architecture | `docs/03` §8.2 |
+| `e2/` | `e2_loop_mnist.py` | MNIST pilots (8) and smoke runs (2) | `docs/03` §5, §8.3 |
+| `e3/` | `e3_loop_mlp_modular.py` | Factored untied MLP | `docs/03` §5, §8.2 |
+| `e4/` | `e4_edl_generic.py` | One smoke run (timing only) | `docs/03` §8.7 |
+| `e5/` | `e5_edl_echo.py` | Exact untied MLP, α = 0.1 and α = 0 | `docs/03` §8.2 |
+| `e6/`, `e6_dev.jsonl` | `e6_mnist_grok.py` | Large-init MNIST: probes (5) and dev runs (5) | `docs/03` §8.4 |
+
+**JSON layout.**
+- e-script `.json` files contain `args` (the full command-line arguments), `first`, `rows` and `secs`.
+  - `first` gives the first logged step at which a threshold was crossed, e.g. `train99`, `test50`, `test90`, `test99`.
+  - `rows` holds per-checkpoint metrics.
+- `.jsonl` baseline lines contain `args`, `first`, `final_test` and `secs`.
+- **The exact command for any run can be rebuilt from its `args`.**
+
+---
+
+## 5. Reproducing the documented numbers
+
+These are the commands as recorded. They were **not** re-run during the 2026-11-28 audit. A threshold step is the first logged checkpoint at or above the threshold.
+
+**Confirmatory test** (`docs/02`). Run for `F` in 0.3 0.2 0.15 and `S` in 1 2 3 4:
+
+```bash
+# EDL (6k steps, logged every 200)
+python experiments/e1_loo_grok.py --opt sgd --lr 1.0 --wd 0.02 --mode loo --alpha 0.25 --frac F --seed S --steps 6000 --every 200 --tag _conf
+```
+
+```bash
+# identity control (only at 0.2 and 0.15)
+python experiments/e1_loo_grok.py --opt sgd --lr 1.0 --wd 0.02 --mode rand --alpha 0.25 --frac F --seed S --steps 6000 --every 200 --tag _conf
+```
+
+```bash
+# SGD + label smoothing, and plain SGD (30k steps; --full disables early stopping)
+python experiments/base_grok.py --method adamw --opt sgd --lr 2.0 --wd 0.01 --ls 0.3 --frac F --seed S --steps 30000 --full >> results/conf/baselines.jsonl
+python experiments/base_grok.py --method adamw --opt sgd --lr 2.0 --wd 0.01 --ls 0.0 --frac F --seed S --steps 30000 --full >> results/conf/baselines.jsonl
+```
+
+```bash
+python experiments/analyze_conf.py
+```
+
+**Any other run.** Read `args` from its result file and pass the same values. For example, the exact untied α = 0.1 run is:
+
+```bash
+python experiments/e5_edl_echo.py --arch untied --opt sgd --mode edl --alpha 0.1 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _exact
+```
+
+**Cost.**
+- An EDL run of 6k steps on modular addition took about 2–10 minutes on the shared laptop GPU.
+- A 30k-step baseline took a few minutes or less.
+- `loo_toy` needs about 2.2 GB of GPU memory for echoes at 30% train.
+
+---
+
+## 6. Facts recorded only in the working session
+
+These numbers appeared in the terminal output of the 2026-10-22 session and were never saved to a file. They are reported faithfully, but cannot be checked from the repository until the checks are rewritten and re-run (`plan.md`, open item 7).
+
+| Fact | Value |
+|---|---|
+| Hardware | RTX 5060 Laptop GPU, 8 GB; PyTorch 2.14.0+cu130 |
+| `loo_toy` gradient check against autograd at a random discounted point | max error 1.8e-7 (logits), 3.6e-7 (output-layer gradient), 6.0e-8 (hidden-layer gradient) |
+| `loo_toy` cost | about 35 ms per full-batch step |
+| `loop_mlp` first-layer echo vs explicit accumulation, under SGD | relative error 1.2e-7 |
+| `loop_mlp` factored echo under Adam | relative error 0.84 (inaccurate) |
+| `echo_layers` vs `loo_toy`, first three steps | agree to about 1e-9; same λ_min estimate (0.4088) |
+| EDL lr/wd grid at 30% | Mapping the 8 lines of `e1_sgd_loopgrid.log` to configurations relies on the session's command order |
+| Planned but never run | κ = 0.75 adaptive runs; κ = 0.5 at 15% |
+| Killed when work stopped | exact untied α = 0.25 (e5); transformer d = 64 baselines |
+
+---
+
+## 7. Pitfalls
+
+1. **`e1_loo_grok.py` defaults are from the abandoned AdamW phase**: `--opt adam --lr 1e-3 --wd 1.0 --alpha 1.0`. Every reported EDL result passes `--opt sgd` and explicit lr, wd and α. Running with defaults reproduces the divergence.
+2. **Older `results/e1/` filenames omit the learning rate** (e.g. `sgd_loo_frac0.3_wd0.01_a0.25_s0.json`). Runs with different lr overwrote each other. For the 30% EDL grid only 3 configurations survive as `*_grid.json`; the rest exist only as unlabeled lines in `e1_sgd_loopgrid.log`.
+3. **`base_grok.py` stops early** 500 steps after reaching 99% test, unless `--full` is given. Use `--full` whenever a final accuracy is needed.
+4. **The `base_grok.py` docstring lists only adamw / grokfast / orthograd.** The code also has `muon`, `floop` and `--opt sgd`.
+5. **Grokfast, ⊥Grad and Muon-style are our own re-implementations**, untuned by their authors for this setup. ⊥Grad was run without its StableMax companion.
+6. **Logging resolution differs.** Confirmatory EDL logs every 200 steps and baselines every 100. This can only make EDL's threshold crossings look later.
+7. **Steps, not compute.** EDL steps are much more expensive than baseline steps, and no compute-matched comparison exists.
+8. **`cap` is not exposed in `e1_loo_grok.py`.** It is available only in `e2_loop_mnist.py --cap`, and through the `LOOTrainer(cap=...)` / `LoopTrainer(cap=...)` constructors.

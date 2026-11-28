@@ -7,35 +7,62 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 **Why.** In multi-epoch training, an example that the network has memorized stops producing a learning signal, even though nothing that predicts it from the *other* data has been learned. EDL removes the example's own echo before asking it what to teach. In the kernel regime this is exactly gradient descent with the tangent kernel's diagonal reduced by α. It is stable for α < λ_min of the normalized NTK.
 
 **What was found.**
-- **Grokking.** On modular addition, pre-registered and run on fresh seeds, EDL speeds up rule acquisition beyond the strongest tuned baseline (SGD + label smoothing): 1.5× at 30% train, 3–4× at 20%, and ≥ 6× to 90% test at 15%.
+- **Grokking.** On modular addition, pre-registered and run on fresh seeds, EDL reaches high test accuracy in fewer optimizer steps than the strongest tuned baseline (SGD + label smoothing). Per-seed step ratios:
+  - 1.25–1.75× to 99% test at 30% train;
+  - 2.5–4.5× to 99% test at 20%;
+  - to 90% test at 15%: 5.7× on one seed; on the other three, label smoothing never got there in 5× the steps.
+
+  Speed-ups are in optimizer steps, not wall-clock time; EDL steps are more expensive.
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
-  - It gives no gain on clean small MNIST.
+  - It gives no gain on small MNIST, with standard or large initialization.
   - It is harmful with label noise.
+  - Generality checks have one seed each, and EDL was never run on a transformer.
   - Full details are in `docs/03`.
+
+## Status and handover
+
+- **Status.** Experimental work stopped on 2026-10-22, during the generality phase. Nothing is running.
+- **Plans and open work.** Every plan, its outcome, the open work (with commands) and the decision log are in **`plan.md`**. New plans go there before work starts.
+- **`blog/`.** A draft blog post and a claim-by-claim evidence checklist exist only in the local working copy, because `blog/` is excluded in `.git/info/exclude`. Their substantive content is in `docs/03` §8–§9 and `docs/04`.
 
 ## Documents
 
 | File | Content |
 |---|---|
+| `plan.md` | Every plan with its outcome, current status, prioritized open work, decision log. |
 | `docs/00_prior_art_and_limitations.md` | Map of existing learning principles. Derivations showing that many first-principles candidates collapse onto known methods. The targeted limitation ("self-echo"). |
 | `docs/01_loo_point_learning.md` | First formulation (leave-one-out point), pre-registered predictions, and the full log of what failed and why. The theory was revised to K − αD. |
-| `docs/02_confirmatory_preregistration.md` | Frozen design, Amendment A (adds the label-smoothing baseline before any confirmatory run), and the confirmatory results. |
-| `docs/03_echo_discounted_learning.md` | Consolidated results, mechanism evidence, failures, novelty assessment, generality. |
+| `docs/02_confirmatory_preregistration.md` | Frozen design, Amendment A (adds the label-smoothing baseline before any confirmatory run), the confirmatory results, and post-hoc notes. |
+| `docs/03_echo_discounted_learning.md` | Consolidated results, mechanism evidence, failures, novelty assessment, generality results (§8), corrections (§9). |
+| `docs/04_code_and_results_guide.md` | Every module, script and result file; naming conventions; how to reproduce each number; facts recorded only in the working session; pitfalls. |
 
 ## Code
 
 | File | Content |
 |---|---|
+| `src/data.py` | Modular arithmetic (generated) and MNIST (local raw files). |
+| `src/models.py` | `ModMLP` (main model), `MLP`, `ModTransformer`. |
 | `src/loo_toy.py` | Exact analytic per-example echo for the modular-arithmetic MLP (fast; used for E1 and the confirmatory runs). |
-| `src/echo_layers.py` | Exact echo bookkeeping for any network built from `EchoLinear` / `EchoTable` (MLP, transformer); verified against `loo_toy` to 1e-9. |
+| `src/echo_layers.py` | Exact echo bookkeeping for any network built from `EchoLinear` / `EchoTable` (MLP, untied MLP, transformer); verified against `loo_toy` to 1e-9. |
 | `src/loop_mlp.py` | Scalable factored (rank-1 per layer) echo for MLPs on dense inputs (MNIST). |
+| `src/loo_generic.py` | `torch.func` version; abandoned as too slow. |
 | `experiments/e1_loo_grok.py` | Main toy experiment (modes `std` / `loo` / `rand`, α, adaptive κ, probes). |
 | `experiments/base_grok.py` | Baselines: AdamW, SGD, label smoothing, Grokfast, ⊥Grad, Muon-style, function-space EDL. |
+| `experiments/base_grok_arch.py` | Same baselines on the transformer, plus frozen-preconditioner Adam. |
 | `experiments/analyze_conf.py` | Evaluates the pre-registered criteria. |
+| `experiments/diag_grok_baseline.py`, `diag_grok_readout.py` | Testbed timing; readout-vs-features diagnostic. |
+| `experiments/a1_ntk_spectrum.py`, `a2_lambda_init.py` | Kernel spectrum along training; λ_min at initialization by architecture. |
+| `experiments/e2_loop_mnist.py`, `e6_mnist_grok.py` | MNIST: small data and label noise; large initialization. |
+| `experiments/e3_loop_mlp_modular.py`, `e5_edl_echo.py` | Untied MLP (factored / exact) and transformer trainer. |
+| `experiments/e4_edl_generic.py` | Abandoned `torch.func` driver. |
+
+`docs/04` §3–§4 says which result files each script produced and which document uses them.
 
 ## Reproduce the confirmatory result (one seed, 30% train)
+
+Run from the repository root.
 
 ```bash
 python experiments/e1_loo_grok.py --opt sgd --lr 1.0 --wd 0.02 --mode loo --alpha 0.25 --frac 0.3 --seed 1 --steps 6000 --every 200
@@ -45,7 +72,11 @@ python experiments/e1_loo_grok.py --opt sgd --lr 1.0 --wd 0.02 --mode loo --alph
 python experiments/base_grok.py --method adamw --opt sgd --lr 2.0 --wd 0.01 --ls 0.3 --frac 0.3 --seed 1 --steps 30000 --full
 ```
 
-Data: MNIST is read from local raw files in `data/MNIST/raw`. Modular arithmetic is generated. Nothing is downloaded.
+Naming quirks:
+- `--mode loo` is EDL.
+- `--method adamw --opt sgd` is plain SGD + momentum.
+
+The full confirmatory set and its evaluation are in `docs/04` §5. Pass explicit flags: `e1_loo_grok.py`'s defaults are from the abandoned AdamW phase.
 
 ## Setup and data
 
@@ -59,7 +90,7 @@ The scripts assume a CUDA GPU. Modular-arithmetic data is generated in code. The
 - `t10k-images-idx3-ubyte`
 - `t10k-labels-idx1-ubyte`
 
-They are not included in this repository; obtain them from the standard MNIST distribution (for example, `torchvision.datasets.MNIST(root="data", download=True)` creates this layout).
+They are not included in this repository; obtain them from the standard MNIST distribution (for example, `torchvision.datasets.MNIST(root="data", download=True)` creates this layout). Nothing else is downloaded.
 
 All numbers in the docs come from the files in `results/`.
 
