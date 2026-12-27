@@ -15,16 +15,17 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2026-11-28)
+## Current status (as of 2026-12-27)
 
 | | |
 |---|---|
-| **Last experimental work** | 2026-10-22. The author stopped all jobs during the generality phase (Plan 5). The reason was not recorded. |
+| **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
+| **Last experimental work** | 2026-12-27. Cost checks and four paired MNIST validation splits. The earlier generality campaign was stopped on 2026-10-22. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
-| **Write-up** | A blog draft and a claim-by-claim evidence checklist exist in `blog/`. That folder is **local only**: it is excluded from git in `.git/info/exclude`, so it is not on GitHub. Its substantive content was copied into tracked docs on 2026-11-28 (Plan 7). |
+| **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
 | **Running jobs** | None. No job, server or scheduled task belongs to this project. |
-| **Repository** | Branch `main`, remote `origin` on GitHub. One commit (`ab4a493`, 2026-10-22) holds all code, docs and results. Git history therefore does not show the order in which docs were written. |
+| **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
 
@@ -35,7 +36,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | Every module, script and result file; how to re-run each number | `docs/04_code_and_results_guide.md` |
 | Plans, decisions, open work | this file |
 | Pre-registered predictions and their outcomes | `docs/01` §5 and §7; `docs/02` |
-| Claim-by-claim evidence audit (local only) | `blog/evidence-checklist.md` |
+| Claim-by-claim evidence audit | `blog/evidence-checklist.md` |
 
 ---
 
@@ -114,19 +115,24 @@ Details are in `docs/03` §8.
   - Corrected the speed-up figures and completed the file tables in `README.md`.
 - **Not done.** No experiment was run and no result file was changed.
 
+### Plan 8 — Can EDL use less total computation and finish earlier? (2026-12-27)
+- **Goal.** Derive arithmetic, storage and elapsed-time break-even conditions at equal quality for SGD, full echoes and factored SGD echoes. Focus on images.
+- **Checks.** Recount existing modular and MNIST runs. Check a reduced factored formula against dense operations and the existing trainer. Time matched, warmed SGD and EDL updates on fixed image-shaped batches, including state maintenance. Keep any reduced formula inside the diagnostic. No trainer edits or hyperparameter search.
+- **Image diagnostic, specified after reading old E2 curves and before new runs.** Use the E2 architecture and optimizer, α = 0.1, 1,000 balanced examples and 10,000 disjoint validation examples from the MNIST training pool. Pair seeds 1–4 across conventional SGD with and without smoothing 0.1 and reduced factored EDL. Measure 200 epochs. Log every 5 epochs, including evaluation time. Compare first and three-consecutive-checkpoint crossings of 85%, 88%, 89% and 90%, with 89% sustained as the main diagnostic. Count failures. No test-set selection or inference about all optimizers.
+- **Decision.** A workload wins only if total operations to the same quality are no higher and elapsed time is lower. A cost projection or a step microbenchmark can establish feasibility thresholds only. Report failures and incomplete evidence explicitly.
+- **Outcome.** Done. A reduced dot product matched the factored SGD recurrence. Sustained 89% validation accuracy took a median 30 epochs for every method. EDL was slower than both baselines on all four splits. Synthetic RGB inputs were used for timing only. [Derivation](docs/05_compute.md) · [Diagnostic](experiments/compute_check.py) · [Evidence](results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200.json).
+
 ---
 
 ## Open work, in priority order
 
-All commands run from the repository root on a CUDA GPU. See `docs/04` for what each script writes.
+**Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 
-1. **Exact untied MLP at α = 0.25.** This separates approximation error in the factored trainer from a failure of the theory (`docs/03` §8.2).
+1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash
-   python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _exact
+   python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _replay
    ```
-   - If it reaches 99% test, the factored failure was approximation error.
-   - If it collapses like the factored run (final about 0.01), the stable α depends on the parameterization, as `docs/03` §5 says.
-2. **Compute-matched comparison** against SGD + label smoothing: wall-clock and FLOPs, on an idle GPU. No script exists yet. Every speed-up reported so far is in optimizer steps only.
+2. **Compute-matched comparison** against SGD + label smoothing. Full-workload FLOP measurements and controlled modular timings remain open after Plan 8.
 3. **EDL on a transformer** with a frozen-preconditioner optimizer. The e5 trainer supports it via `--arch tf --opt fadam --freeze_at 1000`. This has never been run, and lr and wd are untested. The baseline to beat is frozen Adam at 23,000 steps. Choosing α is an open question, because λ_min(C₀) is about 0 for this transformer.
 4. **Multi-seed replication of the other-operation results** (seeds 1–4):
    - EDL: `e1_loo_grok.py --op sub|mul|x2y2 ... --tag _gen`;
@@ -140,7 +146,6 @@ All commands run from the repository root on a CUDA GPU. See `docs/04` for what 
    - step timing.
 8. **Per-example attribution for adaptive optimizers (Adam).** This is a research question; there is no plan yet.
 9. **Literature review before any novelty claim.** The searches from 2026-10-22 were not saved (`docs/03` §6).
-10. **Decide on `blog/`.** Either track it in git, or keep it local. Its substantive content is already in tracked docs.
 
 ---
 

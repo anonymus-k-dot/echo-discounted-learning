@@ -10,6 +10,7 @@ Contents:
 5. Reproducing the documented numbers
 6. Facts recorded only in the working session
 7. Pitfalls
+8. [Plan 8 compute diagnostic](#8-plan-8-compute-diagnostic)
 
 ---
 
@@ -202,3 +203,17 @@ These numbers appeared in the terminal output of the 2026-10-22 session and were
 6. **Logging resolution differs.** Confirmatory EDL logs every 200 steps and baselines every 100. This can only make EDL's threshold crossings look later.
 7. **Steps, not compute.** EDL steps are much more expensive than baseline steps, and no compute-matched comparison exists.
 8. **`cap` is not exposed in `e1_loo_grok.py`.** It is available only in `e2_loop_mnist.py --cap`, and through the `LOOTrainer(cap=...)` / `LoopTrainer(cap=...)` constructors.
+
+## 8. Plan 8 compute diagnostic
+
+Added 2026-12-27. [compute_check.py](../experiments/compute_check.py) reproduces the layer counts, checks the factored SGD reduction against `LoopTrainer`, and recounts archived runs. [The fixed v1 report](../results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200.json) adds CUDA checks, synthetic RGB step timings and all MNIST validation checkpoints. See [docs/05](05_compute.md) and [docs/03 §8.8](03_echo_discounted_learning.md#88-image-training-cost-diagnostic-2026-12-27). No production trainer is modified.
+
+Run these independently at the repository root. The first two need only CPU PyTorch, NumPy and the repository files. The third needs local MNIST IDX files and CUDA.
+
+```powershell
+python -B experiments/compute_check.py
+python -B experiments/compute_check.py --summarize results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200.json
+python -B experiments/compute_check.py --out results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200_replay.json
+```
+
+The full run refuses an existing output. Use a new suffix for each repeat. The filename encodes protocol version, image geometry, batch, optimizer settings, α, seeds and epochs. Within a report the method field distinguishes plain SGD, label smoothing and factored EDL. Synthetic timings identify methods by key. In validation results, `89_x3` records the third consecutive observation meeting 89%, and a null target indicates no crossing in budget.

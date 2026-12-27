@@ -95,7 +95,7 @@ EDL is a new credit-assignment rule with a clear theory and a reproducible, cont
 
 ## 8. Generality results (added 2026-11-28)
 
-These runs were made on 2026-10-22, after the confirmatory test, and were stopped partway through. **Every run here uses development seed 0 only; nothing is replicated.** Thresholds count the first logged checkpoint at or above the threshold. Status of each item: `plan.md`, Plan 5.
+Sections 8.1–8.7 cover runs made on 2026-10-22, after the confirmatory test, and stopped partway through. **Those runs use development seed 0 only.** Thresholds count the first logged checkpoint at or above the threshold. Status of each item: `plan.md`, Plan 5.
 
 ### 8.1 Other operations
 
@@ -203,6 +203,12 @@ No EDL run on a transformer exists. Baselines only, for a one-layer, LayerNorm-f
 
 - `src/loo_generic.py` (e4, `torch.func` / vmap) was abandoned as too slow: 50 steps took 127 s (`results/e4/`).
 - It was replaced by `src/echo_layers.py` (e5). In the session, that trainer matched `src/loo_toy.py` to about 1e-9 over three steps, but this was not saved to a file (`docs/04` §6).
+
+---
+
+### 8.8 Image training cost diagnostic (2026-12-27)
+
+On four paired MNIST training/validation splits, factored EDL with a reduced SGD correction took a median 0.554 s to reach 89% validation accuracy for three consecutive checks. SGD took 0.330 s and SGD with smoothing took 0.409 s. All three needed a median 30 epochs. Only smoothing reached sustained 90% on every split. This diagnostic used held-out training-pool data, so its figures are separate from §8.3 test accuracy. See [the analysis](05_compute.md) and [raw measurements](../results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200.json).
 
 ---
 
