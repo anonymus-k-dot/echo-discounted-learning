@@ -23,7 +23,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 
 ## Status and handover
 
-- **Status.** The initial generality campaign stopped in October 2026. December follow-ups measured [compute costs](docs/05_compute.md) and [when to switch EDL off](docs/06_windows.md). The modular window experiment tracks elapsed time, modeled arithmetic and retained accuracy separately.
+- **Status.** The initial generality campaign stopped in October 2026. December follow-ups measured [compute costs](docs/05_compute.md), [when to switch EDL off](docs/06_windows.md) and [which layers benefit](docs/07_layers.md). These studies track elapsed time, modeled arithmetic and retained accuracy separately.
 - **Plans and open work.** Every plan, its outcome, the open work (with commands) and the decision log are in **`plan.md`**. New plans go there before work starts.
 - **`blog/`.** A draft blog post and a claim-by-claim evidence checklist exist only in the local working copy, because `blog/` is excluded in `.git/info/exclude`. Their substantive content is in `docs/03` §8–§9 and `docs/04`.
 
@@ -39,6 +39,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | `docs/04_code_and_results_guide.md` | Every module, script and result file; naming conventions; how to reproduce each number; facts recorded only in the working session; pitfalls. |
 | [docs/05_compute.md](docs/05_compute.md) | Arithmetic model, image benchmarks and the time needed to break even. |
 | [docs/06_windows.md](docs/06_windows.md) | Timed full-echo windows on modular addition, including matched no-echo controls. |
+| [docs/07_layers.md](docs/07_layers.md) | Layer ablations during updates 201–400 with conventional timing controls. |
 
 ## Code
 

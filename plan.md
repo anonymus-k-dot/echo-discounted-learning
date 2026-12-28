@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Timed EDL windows](docs/06_windows.md). Delaying 200 EDL updates helped relative to starting immediately. Conventional training remained faster. |
+| **Last experimental work** | 2026-12-28. [Layer ablations](docs/07_layers.md). All three echoes together saved the most updates. Smoothed SGD had the lowest median elapsed time. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -146,9 +146,19 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 10 — Experiment 2, layer-selective EDL (2026-12-28)
+- **Question.** During updates 201–400, which of the shared embedding (E), hidden affine layer (H) and output affine layer (O) need an echo to retain the reduced update count and beat conventional training on time and arithmetic?
+- **Fixed setup.** Keep Plan 9c's 20% modular addition, initialization, full batches, α, optimizer, momentum carry, smoothing after update 400, disjoint validation and test, 50-update checks, sustained 99% plus 200-update retention and 4,000-update qualification budget. Evaluate all seven nonempty masks and the empty mask. Store and update only selected echoes, including biases. All weights always learn. Test the masked recurrence against per-example autograd and the full mask against the original. Keep historical trainers unchanged.
+- **Controls.** Rerun smoothed SGD throughout, plain SGD for 200 then smoothing, plain SGD for 400 then smoothing (empty mask), and tuned plain SGD (lr 2, wd 0.01). Independent warmed, synchronized runs with order rotated across paired seeds 13–16 then 17–20. No schedule tuning. Capture time, dense arithmetic estimates, active cost and echo bytes. No comparison against historical seconds.
+- **Decision.** A mask preserves the full window's step advantage on a seed when it passes, full EDL passes and beats the matched empty mask, and the mask retains at least 80% of that step saving. Use only finite successful pairs for ratios. For a joint win require passing and lower time and no more modeled arithmetic on the same seed against the fastest successful conventional control. Report the comparison to each baseline too. Require at least 3/4 in each cohort for a repeatable result, and count joint preservation and speed on the same seeds. If controls fail, report coverage and avoid treating a censored time as a measured win. Use the later retention checkpoint as a sensitivity check.
+
+- **Outcome.** [Experiment 2](docs/07_layers.md) completed all 88 CUDA trials. HO preserved 75.7% of EHO's update savings by paired median and cleared 80% on 1/4 in each cohort. EHO used a median 31.9% less modeled arithmetic than the fastest successful conventional control per seed and took 1.88× as long. No mask achieved the combined win on any seed at either endpoint. [Records and numerical checks](results/layers/) · [Replay](docs/04_code_and_results_guide.md#10-plan-10-layer-ablations).
+
+---
+
 ## Open work, in priority order
 
-**Next for modular efficiency.** Hold the window at 201–400 and test layer-selective echoes. Measure whether active updates can approach the observed median 6.74 ms break-even allowance against smoothing while preserving update savings. See [Plan 9c](docs/06_windows.md).
+**Next for modular efficiency.** Keep the embedding echo and test bounded histories for both affine groups during updates 201–400. First measure active cost against the [6.63 ms target](docs/07_layers.md#what-would-make-training-faster) for the cohort rule, then check retained update savings and end-to-end time on fresh seeds.
 
 **Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 

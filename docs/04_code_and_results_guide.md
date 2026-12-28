@@ -247,3 +247,24 @@ Files in [results/windows](../results/windows/) share prefix `v1_add97_f20_a25_l
 | [comparison.png](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_comparison.png) | Development heatmap and comparisons for the primary smoothed finish. |
 
 One record per run. The row name `s200_d200_ls` means 200 plain updates, then 200 EDL updates, then smoothed SGD. Duration zero is a conventional control. `continuous` has a null duration. The rows store correct counts, actual cumulative updates, EDL exposure, elapsed seconds and modeled billions of dense operations. `hit` is the third qualifying validation checkpoint. `last` is the delayed checkpoint or the budget endpoint on failure. `test` is a correct count at that final checkpoint, never used for development. `good` requires validation success and, for replays, final test success. The versioned protocol in the script fixes the phase settings. Neither a new seed nor a timing repeat is implied by the tag.
+
+## 10. Plan 10 layer ablations
+
+[Experiment 2](07_layers.md) uses [layer_grok.py](../experiments/layer_grok.py) for the masked analytic gradients, numerical checks and fresh CUDA trials. The trainer reuses the window experiment's data setup, checkpoints, SGD and qualification logic. Only the active groups have echo tensors. [analyze_layers.py](../experiments/analyze_layers.py) independently reconstructs the stopping decision, echo sizes, arithmetic and paired comparisons. Run the first command alone to audit the archived runs with the Python standard library. The plot option needs Matplotlib.
+
+```powershell
+python -B experiments/analyze_layers.py
+python -B experiments/layer_grok.py check
+python -B experiments/layer_grok.py run --tag repeat1
+python -B experiments/layer_grok.py verify --tag repeat1
+python -B experiments/analyze_layers.py --tag repeat1 --plot
+```
+
+In [results/layers](../results/layers/), the common prefix `v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid` fixes the protocol. A replay tag follows `grid` and precedes the suffix. Choose an unused tag because the scripts refuse to replace files. The same grid runs in both cohorts. The first JSONL line holds device, precision, protocol and numerical errors. Each subsequent line holds one independent trial in execution order. See §9 for shared fields. The `name` field identifies the layer subset E (embedding), H (hidden), O (output) or a control. LS0, LS200 and LS400 give the plain update count before switching to smoothing. SGD2 uses learning rate 2 without smoothing throughout. `mask` is empty for controls. `window_ms` is elapsed milliseconds per update over 201–400 including checkpoints. `echo_bytes` counts only live echo tensors and `peak_bytes` counts peak PyTorch allocated CUDA memory. `modeled_G` adds small echo correction terms to `affine_G`.
+
+| File suffix | Evidence for [§8.10](03_echo_discounted_learning.md) and [Experiment 2](07_layers.md) |
+|---|---|
+| [s13-16.jsonl](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_s13-16.jsonl) | First four paired seeds, all methods. |
+| [s17-20.jsonl](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_s17-20.jsonl) | Second four paired seeds, unchanged grid. |
+| [check_p7_d8_h12_s42.json](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_check_p7_d8_h12_s42.json) | Extended small-model comparison with autograd and the original full trainer. |
+| [s13-20.png](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_s13-20.png) | Paired retention, time and modeled work. |
