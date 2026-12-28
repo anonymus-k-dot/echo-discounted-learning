@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Layer ablations](docs/07_layers.md). All three echoes together saved the most updates. Smoothed SGD had the lowest median elapsed time. |
+| **Last experimental work** | 2026-12-28. [Bounded factored echoes](docs/08_factors.md). B1 averaged 1.352 ms per active update by median and won on time, learning and modeled work on 8/8 primary and 6/8 matched analytic runs. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -156,9 +156,33 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 11 — Experiment 3, bounded factored echoes (2026-12-28)
+
+- **Question.** Can we keep E exact, store only bounded per-example factors for H and O during 201–400, average under 6.63 ms per update including setup and checks, and preserve full EDL's learning and arithmetic benefits?
+- **Design.** Retain Plan 10 optimizer, switches, task, stopping and independent timing. Test FIFO histories of 4, 8, 16 and 32 outer products and 1, 2, 4, 8 and 16 consecutive blocks spanning the window. Each block stores a decay-weighted mean input and discounted sum of output gradients. Keep biases exact. Verify against explicit dense reconstructions including eviction, block boundaries and untruncated equivalence. Count forward and backward factor products and maintenance.
+- **Screen.** Use seed 0 validation only, with LS400 and full EHO anchors. For each family select the fastest to sustained target among runs passing validation retention, below 6.63 ms, retaining ≥80% of EHO's step savings vs LS400 and using no more modeled work than EHO. If none qualify, take the fastest to target among retained runs below budget, then the highest step saving among validation passes under the timing limit, then the fastest validation pass. Report any fallback as diagnostic.
+- **Confirmation.** On seeds 21–24 and 25–28 run both picks, EHO, LS400, LS200, LS0 and SGD2 from scratch in rotating order. Require on the same seed a delayed validation and test pass, window mean below 6.63 ms, ≥80% of the positive EHO update saving vs LS400 and modeled work ≤ EHO. Separately require faster end-to-end time and no more work than the fastest successful conventional control. Demand ≥3/4 in each cohort for repeatability. Failed comparators cannot certify a win. Report paired savings and sensitivity through retention. If a method beats the conventional runs, also check matched analytic SGD for both the candidate's plain phases and conventional training to test implementation dependence.
+
+---
+
+### Plan 11a — missing development anchor (2026-12-28)
+
+- Seed 0 LS400 missed the validation threshold by 4,000 updates. Preserve that screen as diagnostic and use the first subsequent seed in 1–4 with two passing anchors and positive full EDL savings, running the whole grid on each attempted seed. The selection rule and confirmation seeds remain unchanged. No test results enter selection.
+
+### Plan 11b — matched implementation check (2026-12-28)
+
+- Retest the selected block method against EHO and all four conventional schedules on the same paired seeds with an analytic full-batch SGD backward pass and precomputed targets for every plain phase. Also include the FIFO pick. Use the same grid and decision rules. Compare the analytic step with autograd for both losses. This secondary timing check shares the seeds and uses new trajectories, so do not pool it with the primary study or call it independent replication.
+
+### Plans 11–11b outcomes (2026-12-28)
+
+- Seed 1 selected B1 and diagnostic F16. All 22 screening and 112 paired runs completed. B1 passed the combined rule on 4/4 and 4/4 primary seeds, with a median 35.4% time saving and 42.1% modeled work saving against the fastest passing conventional method per seed. F16 never retained 80% of the update savings on confirmation.
+- Matched analytic SGD gave 3/4 combined wins in each cohort. Seed 23 lost on time. Seed 26 missed the delayed test threshold. These are replays on the same seeds. [Report](docs/08_factors.md) · [Records](results/factors/) · [Commands](docs/04_code_and_results_guide.md#11-plan-11-bounded-factored-echoes).
+
+---
+
 ## Open work, in priority order
 
-**Next for modular efficiency.** Keep the embedding echo and test bounded histories for both affine groups during updates 201–400. First measure active cost against the [6.63 ms target](docs/07_layers.md#what-would-make-training-faster) for the cohort rule, then check retained update savings and end-to-end time on fresh seeds.
+**Next for modular efficiency.** Replicate the fixed [B1 protocol](docs/08_factors.md) on fresh seeds with repeated interleaved timing against analytic SGD. Investigate the seed 26 sensitivity separately without tuning on the replication seeds.
 
 **Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 

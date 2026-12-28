@@ -12,7 +12,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - 2.5–4.5× to 99% test at 20%;
   - to 90% test at 15%: 5.7× on one seed; on the other three, label smoothing never got there in 5× the steps.
 
-  Speed-ups are in optimizer steps, not wall-clock time; EDL steps are more expensive.
+  Those pre-registered speed-ups count optimizer steps. A later [bounded-history experiment](docs/08_factors.md) also measured elapsed time on the 20% modular addition task.
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
@@ -23,7 +23,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 
 ## Status and handover
 
-- **Status.** The initial generality campaign stopped in October 2026. December follow-ups measured [compute costs](docs/05_compute.md), [when to switch EDL off](docs/06_windows.md) and [which layers benefit](docs/07_layers.md). These studies track elapsed time, modeled arithmetic and retained accuracy separately.
+- **Status.** The initial generality campaign stopped in October 2026. December follow-ups measured [compute costs](docs/05_compute.md), [when to switch EDL off](docs/06_windows.md) and [which layers benefit](docs/07_layers.md). [One-block echoes](docs/08_factors.md) passed the combined speed, learning and modeled arithmetic test on 8/8 modular addition seeds and 6/8 replays with matched analytic SGD.
 - **Plans and open work.** Every plan, its outcome, the open work (with commands) and the decision log are in **`plan.md`**. New plans go there before work starts.
 - **`blog/`.** A draft blog post and a claim-by-claim evidence checklist exist only in the local working copy, because `blog/` is excluded in `.git/info/exclude`. Their substantive content is in `docs/03` §8–§9 and `docs/04`.
 
@@ -40,6 +40,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/05_compute.md](docs/05_compute.md) | Arithmetic model, image benchmarks and the time needed to break even. |
 | [docs/06_windows.md](docs/06_windows.md) | Timed full-echo windows on modular addition, including matched no-echo controls. |
 | [docs/07_layers.md](docs/07_layers.md) | Layer ablations during updates 201–400 with conventional timing controls. |
+| [docs/08_factors.md](docs/08_factors.md) | Bounded factored echoes, conventional comparisons and a matched analytic SGD check. |
 
 ## Code
 

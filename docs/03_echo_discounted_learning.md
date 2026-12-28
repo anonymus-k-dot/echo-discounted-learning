@@ -222,6 +222,12 @@ On fresh paired seeds 13–20, keeping all three echoes on updates 201–400 gav
 
 ---
 
+### 8.11 Bounded factored histories (2026-12-28)
+
+On 20% modular addition, a single decay-weighted block per example and affine layer during updates 201–400 reduced echo storage from 1,303.07 to 16.09 MiB. Median window cost was 1.352 ms per update. The method retained at least 80% of full EDL's update savings, used no more modeled work than full EDL and beat the fastest successful conventional control on time and work on all eight fresh seeds. Replaying those seeds with matched analytic SGD gave six combined wins, one timing loss and one delayed test failure. Keeping only the most recent 16 outer products failed the learning criterion. [Experiment 3](08_factors.md) · [Run records](../results/factors/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections

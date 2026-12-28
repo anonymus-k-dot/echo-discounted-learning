@@ -268,3 +268,36 @@ In [results/layers](../results/layers/), the common prefix `v1_add97_f20_a25_lr1
 | [s17-20.jsonl](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_s17-20.jsonl) | Second four paired seeds, unchanged grid. |
 | [check_p7_d8_h12_s42.json](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_check_p7_d8_h12_s42.json) | Extended small-model comparison with autograd and the original full trainer. |
 | [s13-20.png](../results/layers/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_grid_s13-20.png) | Paired retention, time and modeled work. |
+
+## 11. Plan 11 bounded factored echoes
+
+[Experiment 3](08_factors.md) tests two ways to bound memory in the affine layers. [factor_grok.py](../experiments/factor_grok.py) implements both, verifies the products against dense reference calculations, screens on validation and runs the fixed confirmation and matched analytic grids. [analyze_factors.py](../experiments/analyze_factors.py) independently audits all checkpoints, decisions, memory and arithmetic, reconstructs selection and reports paired comparisons. Audit the existing data from the repository root with Python alone.
+
+```powershell
+python -B experiments/analyze_factors.py
+python -B experiments/analyze_factors.py --analytic
+```
+
+For a fresh CUDA replay use an unused alphanumeric tag. The check command also compares the analytic SGD update to autograd. Set `--dev` to the first seed with successful LS400 and EHO anchors and positive update savings, trying consecutive seeds from 0 to 4. In the archived run seed 0 lacked a successful control, so the following example uses seed 1.
+
+```powershell
+python -B experiments/factor_grok.py check
+python -B experiments/factor_grok.py screen --dev 0 --tag replay1
+python -B experiments/factor_grok.py screen --dev 1 --tag replay1
+python -B experiments/analyze_factors.py --screen --dev 1 --tag replay1
+python -B experiments/factor_grok.py confirm --dev 1 --tag replay1
+python -B experiments/factor_grok.py analytic --dev 1 --tag replay1
+python -B experiments/analyze_factors.py --dev 1 --tag replay1
+python -B experiments/analyze_factors.py --analytic --dev 1 --tag replay1
+```
+
+[results/factors](../results/factors/) uses prefix `v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01` followed by the optional tag. Files are created exclusively. B denotes a maximum number of consecutive blocks spanning the window and F denotes the number of most recent outer products. Each JSONL file starts with metadata including numerical errors, followed by one trial per line in execution order. The fields follow §9–10 with the factor configuration in `name`. A screen has null test counts. `tiers` records the selection priority, from 0 for all criteria to 3 for validation success alone.
+
+| Suffix | Evidence for [§8.11](03_echo_discounted_learning.md) and [Experiment 3](08_factors.md) |
+|---|---|
+| [B1-2-4-8-16_F4-8-16-32_dev_s0.jsonl](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_B1-2-4-8-16_F4-8-16-32_dev_s0.jsonl) | Original validation screen with censored LS400. |
+| [B1-2-4-8-16_F4-8-16-32_dev_s1.jsonl](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_B1-2-4-8-16_F4-8-16-32_dev_s1.jsonl) | Development selection with both anchors. |
+| [dev1_B1_F16_s21-24.jsonl](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_s21-24.jsonl) and [s25-28](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_s25-28.jsonl) | Primary confirmation, autograd for plain updates. |
+| [dev1_B1_F16_analytic_s21-24.jsonl](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_analytic_s21-24.jsonl) and [s25-28](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_analytic_s25-28.jsonl) | Same seeds with analytic SGD in all plain phases. |
+
+The [paired chart](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_s21-28.png) summarizes the primary grid. To render it for a fresh replay, add `--plot` to the analysis command with the new tag. This option needs Matplotlib and refuses to replace an existing image.
