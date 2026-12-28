@@ -234,6 +234,12 @@ On eight additional modular addition seeds, B1 met the combined consistency rule
 
 ---
 
+### 8.13 One-block EDL on MNIST (2026-12-28)
+
+Across 288 MNIST runs, early and direct B1 both kept final accuracy within 0.5 percentage points of the best conventional control on all eight seeds at both sample sizes. Neither achieved a joint time, work and accuracy win against the fastest passing control in any round. Early B1 took a median 48.9% longer on 1k and 19.3% longer on 10k by paired ratio. On 10k it used 3.0% less modeled work than the identical epoch-8 smoothing switch, but 0.14% more than the fastest eligible conventional schedule. The modular result did not transfer under these settings. [Experiment 5](10_image_b1.md) · [Run records](../results/image_b1/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections

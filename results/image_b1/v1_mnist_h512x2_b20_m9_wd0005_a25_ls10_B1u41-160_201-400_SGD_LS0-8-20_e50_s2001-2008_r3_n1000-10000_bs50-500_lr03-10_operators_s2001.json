@@ -1,0 +1,59 @@
+{
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "torch": "2.14.0+cu130",
+  "seed": 2001,
+  "counts": {
+    "1000": {
+      "operators": {
+        "plain": {
+          "aten.addmm": 66867200,
+          "aten.mm": 93593600
+        },
+        "B1": {
+          "aten.addmm": 66867200,
+          "aten.mm": 93593600
+        },
+        "smoothed": {
+          "aten.addmm": 66867200,
+          "aten.mm": 93593600
+        },
+        "validation": {
+          "aten.addmm": 13373440000
+        }
+      },
+      "dense": {
+        "plain": 160460800,
+        "B1": 160460800,
+        "smoothed": 160460800,
+        "validation": 13373440000
+      },
+      "checkpoints": 7200
+    },
+    "10000": {
+      "operators": {
+        "plain": {
+          "aten.addmm": 668672000,
+          "aten.mm": 935936000
+        },
+        "B1": {
+          "aten.addmm": 668672000,
+          "aten.mm": 935936000
+        },
+        "smoothed": {
+          "aten.addmm": 668672000,
+          "aten.mm": 935936000
+        },
+        "validation": {
+          "aten.addmm": 13373440000
+        }
+      },
+      "dense": {
+        "plain": 1604608000,
+        "B1": 1604608000,
+        "smoothed": 1604608000,
+        "validation": 13373440000
+      },
+      "checkpoints": 7200
+    }
+  }
+}

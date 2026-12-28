@@ -16,7 +16,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
-  - It gives no gain on small MNIST, with standard or large initialization.
+  - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control.
   - It is harmful with label noise.
   - Generality checks have one seed each, and EDL was never run on a transformer.
   - Full details are in `docs/03`.
@@ -42,6 +42,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/07_layers.md](docs/07_layers.md) | Layer ablations during updates 201–400 with conventional timing controls. |
 | [docs/08_factors.md](docs/08_factors.md) | Bounded factored echoes, conventional comparisons and a matched analytic SGD check. |
 | [docs/09_repeat.md](docs/09_repeat.md) | One-block EDL versus four conventional schedules across five rounds on eight fresh seeds. |
+| [docs/10_image_b1.md](docs/10_image_b1.md) | One-block image classification on 1,000 and 10,000 MNIST images with repeated timing and delayed test checks. |
 
 ## Code
 
@@ -89,7 +90,7 @@ The full confirmatory set and its evaluation are in `docs/04` §5. Pass explicit
 pip install -r requirements.txt
 ```
 
-The scripts assume a CUDA GPU. Modular-arithmetic data is generated in code. The MNIST experiments (`e2`, `e6`, `a2`) read the four standard raw IDX files from `data/MNIST/raw/`:
+The scripts assume a CUDA GPU. Modular-arithmetic data is generated in code. The MNIST experiments (`e2`, `e6`, `a2`, `compute_check`, `image_b1`) read the four standard raw IDX files from `data/MNIST/raw/`:
 - `train-images-idx3-ubyte`
 - `train-labels-idx1-ubyte`
 - `t10k-images-idx3-ubyte`

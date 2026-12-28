@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Repeated timing](docs/09_repeat.md). B1 passed the consistency criterion on 8/8 fresh seeds, winning on time and modeled work in 39/40 paired rounds. |
+| **Last experimental work** | 2026-12-28. [One-block MNIST](docs/10_image_b1.md). Final accuracy held, but neither B1 window consistently reduced elapsed time and arithmetic. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -198,11 +198,35 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 13 — Experiment 5, one-block EDL on images (2026-12-28)
+
+- **Question.** Can B1 beat conventional SGD on both time and modeled work to the same sustained accuracy on MNIST, while preserving held-out accuracy? Change the task, use shuffled minibatches and keep the two hidden layers from Plan 8. No tuning on test data.
+- **Design.** Pair seeds 2001–2004 and 2005–2008, each with 10,000 held-out validation images and balanced training sets of 1,000 or 10,000. Center with each training mean. Use the official test set only for scoring. Train a 784–512–512–10 ReLU MLP for 50 epochs, 20 equal batches per epoch (50 and 500), learning rates 0.03 and 0.10 respectively, momentum 0.9, decoupled decay 0.0005. All methods use the same analytic SGD implementation, initialization and minibatch order. Run three interleaved rounds with rotated order.
+- **Methods.** B1 with α=0.25 in updates 201–400 is the direct transfer. Also test an early window at 41–160 because image learning may precede update 201. Each starts with plain SGD and switches to smoothing 0.1 after its window. Compare both separately with plain SGD, smoothing throughout and matched no-echo switches after updates 160 and 400. All schedules are fixed in advance. Reuse fixed first-layer inputs and accumulate per-image discounted sums and mean inputs at later layers. Check against explicit outer products, including out-of-order revisits, and verify the plain step against autograd.
+- **Decision.** Require three consecutive end-of-epoch validation checks ≥89% (1k) or ≥96% (10k) by epoch 45, then validation and test at or above target five epochs later. No backdating. Record official test accuracy after all 50 epochs too. Count no speed win before an echo has affected training. Require B1 success and a strict time and modeled arithmetic win versus the fastest successful control together with delayed and final test accuracy within 0.5 percentage points of that control. A seed win needs this in at least two of three rounds plus lower median time and work and the same accuracy margins against the fastest eligible control by median time (≥2 passes each). Require ≥3/4 seed wins in each cohort at each size for the same B1 schedule. Report individual controls, matched switches, accuracy versus the best final control, failures and fixed-budget costs. Treat absent comparators as non-wins. Keep all outliers. No image-general claim from a single dataset.
+
+---
+
+### Plan 13a — timing and arithmetic diagnostics (2026-12-28)
+
+- Early 1k runs reached target before the direct window. Count these explicitly and use the saved validation traces for a secondary threshold check at 90% and 91% (1k), 97% and 97.5% (10k). Require the same streak and five-epoch validation retention, with no test claim for these extra checkpoints. Keep the primary comparisons unchanged. After timing, verify matrix-product counts with PyTorch and compare full-budget arithmetic and time, including validation separately from training products.
+
+### Plan 13b — interpret the image timing gap (2026-12-28)
+
+- Using the existing trials only, quantify the early window's break-even cost per update at the observed learning curve. Compare the allowance to measured B1 and matched SGD costs. Treat this as a post-hoc timing diagnostic, keep the decision unchanged and count independent seeds behind secondary validation thresholds.
+
+### Plans 13–13b outcomes (2026-12-28)
+
+- Completed 288 MNIST trials. All 96 B1 runs met the absolute delayed checks. Both windows at both sizes kept final test accuracy within the 0.5-point margin on all seeds. Neither won the combined comparison on any seed. The higher 97% validation threshold produced one additional passing split for B1. Matrix counts and modeled vector terms matched 14,400 recorded epochs. [Report](docs/10_image_b1.md) · [Records](results/image_b1/) · [Replay](docs/04_code_and_results_guide.md#13-plan-13-one-block-mnist).
+- Early B1 at 10k averaged 1.107 ms per active update by median, above the 0.752 ms median break-even allowance. Only three seeds used less modeled work than the fastest eligible baseline. Lower latency alone cannot recover the required consistency.
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
-**Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
+**Next for image efficiency.** Test whether a correction can save more updates than the matched smoothing schedule on fresh splits. Compare full and one-block hidden histories at identical weights to isolate approximation error before optimizing kernels. See [Experiment 5](docs/10_image_b1.md) and [the diagnostic](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 
 1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash

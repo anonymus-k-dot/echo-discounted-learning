@@ -329,3 +329,33 @@ Files in [results/repeat](../results/repeat/) use prefix `v1_add97_f20_a25_lr1wd
 | [CSV](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5.csv) | One row per seed and endpoint. `hit` measures time to qualification and `last` includes retention. Per-method medians require four successes. `modeled_G` is billions of modeled operations. Ratios divide B1 by the selected control. Blank means unavailable. |
 | [Chart](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5.png) | Paired round ratios and ratios of seed medians at qualification. |
 | [Operator counts](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5_operators_s1001.json) | Untimed PyTorch operator counts on seed 1001 and number of checked checkpoints. |
+
+## 13. Plan 13 one-block MNIST
+
+[Experiment 5](10_image_b1.md) uses [image_b1.py](../experiments/image_b1.py) to train a shared analytic MLP baseline and two one-block schedules on the local MNIST files listed in [the README](../README.md). The script also checks a short sequence of shuffled visits against autograd at explicitly discounted weights. [analyze_image_b1.py](../experiments/analyze_image_b1.py) audits each trajectory and reconstructs the paired comparisons. [test_image_b1.py](../experiments/test_image_b1.py) exercises the deadline, delayed accuracy, margin, eligibility, strict comparisons and first-visit rules.
+
+Audit archived runs with Python from the repository root.
+
+```powershell
+python -B experiments/test_image_b1.py -v
+python -B experiments/analyze_image_b1.py
+```
+
+For a CUDA replay use an unused alphanumeric tag. The operator check reads both completed files and runs separately from timed training. Only plotting requires Matplotlib.
+
+```powershell
+python -B experiments/image_b1.py --check
+python -B experiments/image_b1.py --tag replay1
+python -B experiments/image_b1.py --check-work --tag replay1
+python -B experiments/analyze_image_b1.py --csv --plot --tag replay1
+```
+
+Files in [results/image_b1](../results/image_b1/) use prefix `v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3` followed by the optional tag. The prefix fixes the architecture, 20 batches per epoch, momentum, decay, discount, smoothing, schedules, epochs, paired seeds and rounds. Each JSONL starts with metadata followed by independent trials in execution order. Trial `hit` is a one-based epoch or null. `test` is the correct count five epochs later, `final` is the epoch-50 test count and `good` requires successful delayed checks. Each epoch stores validation correct count, elapsed seconds, cumulative active epochs and modeled training plus validation operations. All test and validation counts have denominator 10,000.
+
+| Artifact | Evidence for [§8.13](03_echo_discounted_learning.md) and [Experiment 5](10_image_b1.md) |
+|---|---|
+| [1,000 images](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000_bs50_lr03_v89.jsonl) | Batch 50, learning rate 0.03, target 89%. |
+| [10,000 images](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n10000_bs500_lr10_v96.jsonl) | Batch 500, learning rate 0.10, target 96%. |
+| [CSV](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_v89-96.csv) | Seed and round decisions. Ratios divide B1 by its comparator, accuracy gaps are B1 minus control in percentage points, blank means unavailable. |
+| [Chart](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_v89-96.png) | Time, modeled work and accuracy comparisons. |
+| [Operator check](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_operators_s2001.json) | Untimed matrix product counts by phase, verified against all saved epochs. |
