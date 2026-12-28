@@ -1,0 +1,30 @@
+{
+  "torch": "2.14.0+cu130",
+  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "seed": 1001,
+  "operator_flops": {
+    "b1": {
+      "aten.addmm": 679928832,
+      "aten.bmm": 10360548,
+      "aten.mm": 1359857664
+    },
+    "plain": {
+      "aten.addmm": 679928832,
+      "aten.mm": 1359857664
+    },
+    "smoothed": {
+      "aten.addmm": 679928832,
+      "aten.mm": 1359857664
+    },
+    "train_val": {
+      "aten.addmm": 2040509440
+    }
+  },
+  "dense_flops": {
+    "plain": 2039786496,
+    "smoothed": 2039786496,
+    "b1": 2050147044,
+    "train_val": 2040509440
+  },
+  "verified_checkpoints": 11415
+}

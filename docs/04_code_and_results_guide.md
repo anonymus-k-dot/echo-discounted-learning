@@ -301,3 +301,31 @@ python -B experiments/analyze_factors.py --analytic --dev 1 --tag replay1
 | [dev1_B1_F16_analytic_s21-24.jsonl](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_analytic_s21-24.jsonl) and [s25-28](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_analytic_s25-28.jsonl) | Same seeds with analytic SGD in all plain phases. |
 
 The [paired chart](../results/factors/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_dev1_B1_F16_s21-28.png) summarizes the primary grid. To render it for a fresh replay, add `--plot` to the analysis command with the new tag. This option needs Matplotlib and refuses to replace an existing image.
+
+## 12. Plan 12 repeated timing
+
+[Experiment 4](09_repeat.md) uses [repeat_grok.py](../experiments/repeat_grok.py) to run the fixed B1 and four ordinary schedules with the unchanged analytic trainer from §11. [analyze_repeats.py](../experiments/analyze_repeats.py) reuses the independent checkpoint audit in §11, verifies the complete balanced order, computes per-seed medians and counts paired wins. [test_repeats.py](../experiments/test_repeats.py) checks strict thresholds, missing comparisons, rotating winners and delayed endpoints.
+
+Audit the archived runs and decision rules with the Python standard library from the repository root.
+
+```powershell
+python -B experiments/test_repeats.py -v
+python -B experiments/analyze_repeats.py
+```
+
+For a CUDA replay, use an unused alphanumeric tag. Finish training before counting matrix operations to keep instrumentation outside the timed runs. Matplotlib is needed only for the plot.
+
+```powershell
+python -B experiments/repeat_grok.py --tag replay1
+python -B experiments/repeat_grok.py --tag replay1 --check-work
+python -B experiments/analyze_repeats.py --tag replay1 --csv --plot
+```
+
+Files in [results/repeat](../results/repeat/) use prefix `v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5` followed by the optional tag. The tag repeats the same seeds and schedules. Outputs are created exclusively.
+
+| Artifact | Evidence for [§8.12](03_echo_discounted_learning.md) and [Experiment 4](09_repeat.md) |
+|---|---|
+| [JSONL](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5.jsonl) | Metadata then every trial in execution order. Fields from §11 plus one-based round (`repeat`) and position within a seed's round (`position`). |
+| [CSV](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5.csv) | One row per seed and endpoint. `hit` measures time to qualification and `last` includes retention. Per-method medians require four successes. `modeled_G` is billions of modeled operations. Ratios divide B1 by the selected control. Blank means unavailable. |
+| [Chart](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5.png) | Paired round ratios and ratios of seed medians at qualification. |
+| [Operator counts](../results/repeat/v1_add97_f20_a25_lr1wd02_m9_u201-400_ls30lr2wd01_analytic_B1_LS0-200-400_SGD2_s1001-1008_r5_operators_s1001.json) | Untimed PyTorch operator counts on seed 1001 and number of checked checkpoints. |

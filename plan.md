@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Bounded factored echoes](docs/08_factors.md). B1 averaged 1.352 ms per active update by median and won on time, learning and modeled work on 8/8 primary and 6/8 matched analytic runs. |
+| **Last experimental work** | 2026-12-28. [Repeated timing](docs/09_repeat.md). B1 passed the consistency criterion on 8/8 fresh seeds, winning on time and modeled work in 39/40 paired rounds. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -180,9 +180,27 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 12 — Experiment 4, repeated timing on fresh seeds (2026-12-28)
+
+- **Question.** Does the fixed B1 method from Plan 11 consistently reach the same generalization target in less elapsed time and with strictly less modeled arithmetic than conventional training?
+- **Design.** Run B1, LS0, LS200, LS400 and SGD2 using the unchanged analytic Experiment 3 implementation on 20% modular addition. Use fresh paired seeds 1001–1004 and 1005–1008. Five interleaved rounds of independent training from initialization, rotating seed and method order so every method occupies every position once per seed. Warm up, synchronize timings and repeat the same 99% validation streak, delayed validation and test requirement, 4,000-update limit and arithmetic accounting. No tuning or restarts to remove outliers.
+- **Decision.** Each seed counts once. Require B1 to qualify in at least four of five attempts, with strictly lower median seconds and modeled work to target than the fastest qualifying conventional schedule by median seconds for that seed. Use medians of successes only and the same four-pass minimum for conventional eligibility. Also require a joint win in ≥3/5 rounds against the fastest passing conventional run in that round, with any missing comparison counted as a non-win. Require ≥3/4 seeds in each cohort for consistency. Report every failure, all-round wins, individual controls, separate fastest and least-work baselines, sensitivity through retention, paired ratios and timing spread. Keep actual time and estimated arithmetic separate.
+
+---
+
+### Plan 12a — arithmetic cross-check (2026-12-28)
+
+- During the timing study, add a separate untimed check to run once the GPU is free. Use PyTorch's operator counter on seed 1001 for ordinary, smoothed and B1 updates and the periodic evaluation. Reconstruct every recorded dense count from those operator totals. Require agreement with the matrix-product portion of the training estimator. Leave the primary decision rule unchanged. State omissions and avoid interpreting operator estimates as hardware measurements.
+
+### Plans 12–12a outcomes (2026-12-28)
+
+- Completed 200 runs. All 40 B1 trials passed. B1 won on both time and modeled work in 39/40 comparisons at target and 38/40 through retention. Both endpoints passed on 4/4 seeds in each cohort. Median paired savings at target were 34.7% in time and 42.7% in modeled work. The untimed operator check reproduced the dense component of 11,415 checkpoints. [Report](docs/09_repeat.md) · [Evidence](results/repeat/) · [Replay](docs/04_code_and_results_guide.md#12-plan-12-repeated-timing).
+
+---
+
 ## Open work, in priority order
 
-**Next for modular efficiency.** Replicate the fixed [B1 protocol](docs/08_factors.md) on fresh seeds with repeated interleaved timing against analytic SGD. Investigate the seed 26 sensitivity separately without tuning on the replication seeds.
+**Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
 **Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 

@@ -12,7 +12,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - 2.5–4.5× to 99% test at 20%;
   - to 90% test at 15%: 5.7× on one seed; on the other three, label smoothing never got there in 5× the steps.
 
-  Those pre-registered speed-ups count optimizer steps. A later [bounded-history experiment](docs/08_factors.md) also measured elapsed time on the 20% modular addition task.
+  Those pre-registered speed-ups count optimizer steps. In a later [repeated timing study](docs/09_repeat.md) on 20% modular addition, one-block EDL saved a median 34.7% in time and 42.7% in modeled arithmetic across eight new seeds against the fastest eligible analytic SGD schedule per seed.
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
@@ -41,6 +41,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/06_windows.md](docs/06_windows.md) | Timed full-echo windows on modular addition, including matched no-echo controls. |
 | [docs/07_layers.md](docs/07_layers.md) | Layer ablations during updates 201–400 with conventional timing controls. |
 | [docs/08_factors.md](docs/08_factors.md) | Bounded factored echoes, conventional comparisons and a matched analytic SGD check. |
+| [docs/09_repeat.md](docs/09_repeat.md) | One-block EDL versus four conventional schedules across five rounds on eight fresh seeds. |
 
 ## Code
 

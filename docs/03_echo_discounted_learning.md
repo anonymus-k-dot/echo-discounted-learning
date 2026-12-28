@@ -228,6 +228,12 @@ On 20% modular addition, a single decay-weighted block per example and affine la
 
 ---
 
+### 8.12 Repeated B1 timing on fresh seeds (2026-12-28)
+
+On eight additional modular addition seeds, B1 met the combined consistency rule on all eight seeds against four analytic SGD schedules. Over five interleaved rounds per seed it passed the accuracy checks in 40/40 runs and used less time and modeled arithmetic than the fastest passing conventional method in 39/40 comparisons. Median paired savings by seed were 34.7% in time and 42.7% in modeled work. Including the extra 200 retention updates gave 38/40 wins. Elapsed time varied substantially within some seeds. [Experiment 4](09_repeat.md) · [Run records](../results/repeat/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections
