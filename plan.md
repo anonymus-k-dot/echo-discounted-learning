@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Full versus one-block MNIST](docs/11_echo_compare.md). Full histories and B1 tied on target epoch in all 64 paired comparisons. |
+| **Last experimental work** | 2026-12-28. [Gradient alignment](docs/12_alignment.md). Echo discounting reduced training and validation gradient conflict on addition. MNIST already had positive average alignment and saw small one-step gains. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -241,11 +241,31 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 15 — Experiment 7, does the echo correction point downhill on unseen examples? (2026-12-28)
+
+- Run eight fresh seeds 4001–4008 per setting. Keep the Experiment 4 modular addition B1 window (201–400, 20% split, 4,000 updates) and Experiment 5 MNIST 1k/10k early (41–160) and direct (201–400) windows, 50 epochs. Pair each with the identical loss and optimizer schedule without echoes. Use the first half of the shuffled validation set only for diagnostics and the second half only for outcomes. No test scoring or tuning.
+- On every active update compare B1 and plain gradients from identical weights, batch and incoming momentum on the B1 path. Measure cosine of B1 minus plain with the independent unsmoothed validation gradient, its size relative to plain, predicted loss gain and actual validation loss advantage of the two alternative next steps. Exclude the first history-free visit from directional averages. Inspect four equal parts of the informative interval. Before, during and after the window track ordinary gradient alignment, training fit and independent accuracy and loss on both trajectories at regular checkpoints. Inactive corrections are zero with undefined direction.
+- Primary hypothesis is an immediate downhill advantage on addition. Require positive mean correction cosine and positive mean realized one-step gain together on at least 7/8 addition seeds, plus higher panel medians of both than in each MNIST setting. Otherwise reject that explanation for these schedules. Separately check for delayed benefits via the paired switch-off, later curves and first three consecutive outcome checks at 99% (addition every 50 updates), 89% or 96% (images every epoch). Report misses and ties. Seeds are the replication unit. This is a mechanism diagnostic, not a timing or test-set claim.
+
+---
+
+### Plan 15a — diagnostic decomposition (2026-12-28)
+
+- After seeing the first addition trajectory, check whether the correction merely rescales the plain gradient. Recover the signed contribution parallel to the plain gradient and the orthogonal remainder from recorded norms and cosines. Report each in units of correction norm times validation norm. Also compare the plain and corrected gradients' own alignment. Exploratory only, no changes to the training, endpoint or primary test.
+
+---
+
+### Plans 15–15a outcomes (2026-12-28)
+
+- The primary criterion passed across 40 matched pairs with 6,072 nonzero corrections. All eight addition seeds improved in gradient direction. On all four image schedules all eight seeds saw slightly weaker directional alignment despite positive average one-step gains. Addition saved 1,200 updates by median on seven common passes, plus one B1-only pass. Image medians ranged from zero to ten updates. Exploratory projection suggests a large role for the component along the plain gradient. [Report](docs/12_alignment.md) · [Evidence](results/alignment/) · [Replay](docs/04_code_and_results_guide.md#15-plan-15-validation-gradient-alignment).
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
-**Next for image efficiency.** Keep B1 for the next mechanism test. Compare how the echo-induced gradient change aligns with an independent validation gradient on modular addition and MNIST at matched training stages. Reserve separate evaluation data to avoid tuning on the final outcomes. See [Experiment 6](docs/11_echo_compare.md). The earlier campaign backlog follows.
+**Next for the mechanism.** Separate the component of B1 along the ordinary training gradient from the perpendicular component. Test whether scalar gradient adjustment can reproduce the delayed gain, using fresh seeds and no validation information in training. Check both addition and MNIST before investing in a faster implementation. See [Experiment 7](docs/12_alignment.md). The earlier campaign backlog follows.
 
 1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash

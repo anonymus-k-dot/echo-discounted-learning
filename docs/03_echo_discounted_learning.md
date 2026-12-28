@@ -246,6 +246,10 @@ Full and one-block EDL reached the same qualifying epoch in all 64 paired MNIST 
 
 ---
 
+### 8.15 Alignment with unseen examples (2026-12-28)
+
+Across eight fresh seeds, the ordinary gradient during the modular addition intervention had median mean cosine −0.614 with a disjoint validation gradient. Adding the echo correction brought this to −0.274. On all four MNIST schedules the ordinary gradient already had positive mean alignment and the correction slightly weakened it. Actual next-step validation loss favored B1 on average in every setting. The separate scoring split showed 1,200 updates saved by median on the seven common addition passes, with one more B1-only pass. The four image medians ranged from zero to half an epoch. The comparison uses matched no-echo controls. It does not isolate the cause of the task difference or measure runtime. [Experiment 7](12_alignment.md) · [Results](../results/alignment/).
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections

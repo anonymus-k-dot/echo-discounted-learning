@@ -387,3 +387,25 @@ python -B experiments/analyze_echoes.py --tag replay1 --csv --plot
 | [10k replay](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n10000_bs500_lr10_v96_s2001-2008.jsonl) and [10k fresh](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n10000_bs500_lr10_v96_s3001-3008.jsonl) | Batch 500, learning rate 0.10, 96% target. |
 | [CSV](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000-10000_bs50-500_lr03-10_v89-96_s2001-2008_3001-3008.csv) | Paired outcomes by seed, size and window. Positive epochs saved favor full EDL. Accuracy gaps are full minus B1 in percentage points. Error ratios are fractions. Empty entries are unavailable. |
 | [Chart](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000-10000_bs50-500_lr03-10_v89-96_s2001-2008_3001-3008.png) | Correction and gradient errors at fixed weights versus final test gaps after separate training. |
+
+## 15. Plan 15 validation gradient alignment
+
+[Experiment 7](12_alignment.md) and [§8.15](03_echo_discounted_learning.md) use the fixed sweep below. Run from the repository root. The CPU tests and the analysis of saved data use PyTorch. Replaying training needs CUDA and local MNIST. The figure uses Matplotlib.
+
+```powershell
+python -B experiments/test_alignment.py -v
+python -B experiments/analyze_alignment.py
+```
+
+For a new run choose an unused alphanumeric tag. Each output is created exclusively.
+
+```powershell
+python -B experiments/gradient_alignment.py --tag replay1
+python -B experiments/analyze_alignment.py --tag replay1 --csv --plot
+```
+
+- [gradient_alignment.py](../experiments/gradient_alignment.py) reuses the Experiment 4 and 5 trainers with deterministic CUDA algorithms. It forks a plain next step on each active update, trains the independent control and records both trajectories. A preliminary smoke test with ordinary CUDA index accumulation gave a tiny nonzero first-visit difference. The deterministic run checks exact equality on all history-free updates.
+- [analyze_alignment.py](../experiments/analyze_alignment.py) checks the grid, steps, finite values, first visits, common prefix and identities for predicted and measured gains. It prints panel medians, target crossings and checkpoint alignment. [test_alignment.py](../experiments/test_alignment.py) checks signs, scale, projection, read-only gradients, momentum recovery, censoring and quarter boundaries.
+- [Run records](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.jsonl) begin with device, software, seeds and grid. Each grid entry gives image count (zero for addition), plain prefix, final echo step, evaluation interval, total updates and scoring threshold. Each subsequent line is one matched pair. The two checkpoint arrays include training and scoring accuracy as fractions, unsmoothed cross-entropies and the full-training versus probe cosine. The probe array includes gradient norms and cosines, predicted and actual one-step gains and both losses saved relative to pre-update loss. The first visit has undefined correction cosine. No test-set outcomes are collected.
+- [Per-seed CSV](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.csv) gives within-seed means, exploratory parallel and perpendicular terms, quarterly summaries, target updates and trajectory checkpoints. Blank hits failed to reach the target three successive times. Gains favor B1 when positive. The later checkpoint is one window length after the intervention.
+- [Chart](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.png) shows directional alignment and held-out scoring curves. The optional tag follows the seed range before each extension. All other hyperparameters are fixed by this version and documented in the report and linked earlier experiments.
