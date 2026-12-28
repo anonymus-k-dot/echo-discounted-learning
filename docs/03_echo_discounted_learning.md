@@ -250,6 +250,12 @@ Full and one-block EDL reached the same qualifying epoch in all 64 paired MNIST 
 
 Across eight fresh seeds, the ordinary gradient during the modular addition intervention had median mean cosine −0.614 with a disjoint validation gradient. Adding the echo correction brought this to −0.274. On all four MNIST schedules the ordinary gradient already had positive mean alignment and the correction slightly weakened it. Actual next-step validation loss favored B1 on average in every setting. The separate scoring split showed 1,200 updates saved by median on the seven common addition passes, with one more B1-only pass. The four image medians ranged from zero to half an epoch. The comparison uses matched no-echo controls. It does not isolate the cause of the task difference or measure runtime. [Experiment 7](12_alignment.md) · [Results](../results/alignment/).
 
+### 8.16 Correction components (2026-12-28)
+
+The perpendicular component alone reproduced B1's modular addition benefit in the eight-seed replication. The first panel had only five qualifying pairs and missed the required six. Perpendicular-only retained 99% on all 16 seeds, while the signed parallel scaling alone never reached 90%. This distinguishes the trajectory effect from the immediate alignment benefit in §8.15. On early 10k MNIST, parallel-only and perpendicular-only recovered the smaller B1 gain on four and three of six eligible pairs respectively. Neither met the five-pair criterion. The ablations use both gradients and do not establish a computational saving. [Experiment 8](13_components.md) · [Results](../results/components/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections

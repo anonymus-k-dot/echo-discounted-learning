@@ -15,6 +15,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   Those pre-registered speed-ups count optimizer steps. In a later [repeated timing study](docs/09_repeat.md) on 20% modular addition, one-block EDL saved a median 34.7% in time and 42.7% in modeled arithmetic across eight new seeds against the fastest eligible analytic SGD schedule per seed.
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
   - [Validation gradient probes](docs/12_alignment.md) found that ordinary training gradients strongly opposed generalization during the modular addition window. EDL reduced that conflict on eight fresh seeds. On MNIST, gradients already aligned with validation on average and EDL slightly weakened their direction despite small immediate loss gains.
+  - [Component ablations](docs/13_components.md) found that keeping just the perpendicular correction reached and retained 99% on all 16 modular seeds. Parallel-only training collapsed. Neither isolated component reliably recovered B1's smaller learning gain on early 10k MNIST. The ablations measure learning, with extra work to obtain both gradients.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
@@ -46,6 +47,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/10_image_b1.md](docs/10_image_b1.md) | One-block image classification on 1,000 and 10,000 MNIST images with repeated timing and delayed test checks. |
 | [docs/11_echo_compare.md](docs/11_echo_compare.md) | Full versus one-block MNIST training, including gradient comparisons at identical weights. |
 | [docs/12_alignment.md](docs/12_alignment.md) | Echo corrections and independent validation gradients on modular addition and MNIST, with one-step and delayed outcomes. |
+| [docs/13_components.md](docs/13_components.md) | Four matched training rules, perpendicular and parallel ablations, and an independent modular replication. |
 
 ## Code
 

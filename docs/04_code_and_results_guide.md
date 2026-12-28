@@ -409,3 +409,30 @@ python -B experiments/analyze_alignment.py --tag replay1 --csv --plot
 - [Run records](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.jsonl) begin with device, software, seeds and grid. Each grid entry gives image count (zero for addition), plain prefix, final echo step, evaluation interval, total updates and scoring threshold. Each subsequent line is one matched pair. The two checkpoint arrays include training and scoring accuracy as fractions, unsmoothed cross-entropies and the full-training versus probe cosine. The probe array includes gradient norms and cosines, predicted and actual one-step gains and both losses saved relative to pre-update loss. The first visit has undefined correction cosine. No test-set outcomes are collected.
 - [Per-seed CSV](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.csv) gives within-seed means, exploratory parallel and perpendicular terms, quarterly summaries, target updates and trajectory checkpoints. Blank hits failed to reach the target three successive times. Gains favor B1 when positive. The later checkpoint is one window length after the intervention.
 - [Chart](../results/alignment/v1_B1-paired_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s4001-4008.png) shows directional alignment and held-out scoring curves. The optional tag follows the seed range before each extension. All other hyperparameters are fixed by this version and documented in the report and linked earlier experiments.
+
+## 16. Plan 16 correction components
+
+[Experiment 8](13_components.md) and [§8.16](03_echo_discounted_learning.md) use the following records. Run from the repository root. Analysis and tests work on CPU with PyTorch.
+
+```powershell
+python -B experiments/test_components.py -v
+python -B experiments/analyze_components.py
+```
+
+To reproduce both panels on CUDA, choose the same unused alphanumeric tag throughout. Training the first panel requires local MNIST. Plotting requires Matplotlib. Output files are created exclusively.
+
+```powershell
+python -B experiments/component_ablation.py --tag replay1
+python -B experiments/component_ablation.py --replication --tag replay1
+python -B experiments/analyze_components.py --tag replay1 --csv --plot
+```
+
+- [component_ablation.py](../experiments/component_ablation.py) uses the Experiment 7 grid, native plain and B1 updates, deterministic CUDA reductions and a projection of the complete batch correction. The JSONL header gives device, software, seeds and grid. Each following row contains all four methods for one seed and setting. Each curve records step, scoring cross-entropy, scoring and training counts. The delayed and final fields are test counts. A null hit means no qualifying streak. Failure is the first checkpoint with nonfinite loss. The diagnostics contain projection scalars for nonzero proposals and the maximum normalized orthogonality error. Fixed hyperparameters are in the report.
+- [analyze_components.py](../experiments/analyze_components.py) audits the common prefix, checkpoint grids, hits, delayed coverage and projection diagnostics. The CSV has one row per setting, seed and target. The 90% and 95% addition targets use scoring retention only. Accuracy is a fraction except gaps marked in percentage points. Savings are paired against the conventional arm. A missing saving or interaction is left blank. Recovery flags are defined only on eligible pairs.
+- [test_components.py](../experiments/test_components.py) tests both native trainers against independent autograd gradients and projected weight, velocity and history updates. It also checks zero gradients, signed coefficients, delayed scoring, margins and decisions.
+
+| Panel | Data |
+|---|---|
+| Addition and MNIST, seeds 5001–5008 | [Trajectories](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s5001-5008.jsonl) · [Summary](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s5001-5008.csv) |
+| Addition replication, seeds 5009–5016 | [Trajectories](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5009-5016.jsonl) · [Summary](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5009-5016.csv) |
+| Both addition panels | [Scoring accuracy curves and individual 99% crossings](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5001-5016.png) |

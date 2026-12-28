@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Gradient alignment](docs/12_alignment.md). Echo discounting reduced training and validation gradient conflict on addition. MNIST already had positive average alignment and saw small one-step gains. |
+| **Last experimental work** | 2026-12-28. [Component ablation](docs/13_components.md). Perpendicular-only recovered the modular gain in replication. Signed parallel-only scaling collapsed on addition. Neither isolated component consistently recovered the early 10k MNIST gain. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -261,11 +261,32 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 16 — Experiment 8, which part of the correction drives learning? (2026-12-28)
+
+- Use fresh seeds 5001–5008 and all five Experiment 7 settings, fixed horizons, scoring splits and schedules. Compare matched conventional training, B1, parallel-only and perpendicular-only. Clone the shared prefix including momentum. On every active batch form the global projection of B1 minus plain onto the ordinary batch gradient before momentum and decay. Add just the assigned component to the plain gradient. Each path builds its own B1 proposal history at its own weights using the original per-example recurrence. Only the applied aggregate update is ablated. No validation gradients, clipping, retuning or history sharing.
+- Primary endpoint is the third consecutive qualifying scoring check as in Experiment 7. Also check scoring and test accuracy 200 updates after that point on addition or five epochs later on MNIST, and final test accuracy. Report missed targets and divergence separately. Require at least six of eight paired B1 and conventional hits with B1 earlier and retaining the target at the delayed check on both splits. Otherwise that setting has no consistent gain to explain.
+- On those qualifying pairs a component reproduces the benefit if it saves at least 80% of B1's update saving, retains the target on both delayed splits and is within 0.5 percentage points or better of B1 on delayed and final test. Require at least 75% of qualifying pairs. Compare both removals, report paired savings, accuracy, failures and the four-arm interaction on common hits. If neither alone recovers the benefit, examine whether the combination outperforms each. Treat the image panels as separate conditions on shared seeds. These are mechanism interventions, not timing estimates or cheaper algorithms.
+
+---
+
+### Plan 16a — independent addition replication and milestone sensitivity (2026-12-28)
+
+- After seeing the first three modular results, including a B1 miss and a conventional miss at 99%, run addition only on 5009–5016 regardless of the remaining outcomes. Keep the original 99% rule separately in each eight-seed panel. Do not pool to change a failed decision.
+- Also examine 90% and 95% on the saved scoring curves in both panels. Use three consecutive checks and scoring retention 200 updates later, with the same 80% saving and final test margin at each threshold. Do not reselect or rescore test checkpoints. Report these sensitivity checks separately. Compare update 1,000 accuracy on all seeds, including misses, to guard against conditioning only on common successes.
+
+---
+
+### Plans 16–16a outcomes (2026-12-28)
+
+- Completed 192 trajectories. At 99% the first addition panel had five qualifying pairs, below the required six. In replication perpendicular-only passed on all eight and parallel-only on none. Perpendicular-only retained 99% on 16/16 seeds and passed the secondary scoring checks in both panels. The early 10k MNIST gain was smaller. Neither isolated component met the recovery rule there. [Report](docs/13_components.md) · [Evidence](results/components/) · [Replay](docs/04_code_and_results_guide.md#16-plan-16-correction-components).
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
-**Next for the mechanism.** Separate the component of B1 along the ordinary training gradient from the perpendicular component. Test whether scalar gradient adjustment can reproduce the delayed gain, using fresh seeds and no validation information in training. Check both addition and MNIST before investing in a faster implementation. See [Experiment 7](docs/12_alignment.md). The earlier campaign backlog follows.
+**Next for the mechanism.** Compare perpendicular-only EDL to norm-matched random orthogonal perturbations and a gradient norm control on fresh seeds. The [component result](docs/13_components.md) establishes sufficiency for this modular setup. It leaves direction specificity and the time and work cost of a two-gradient implementation open.
 
 1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash
