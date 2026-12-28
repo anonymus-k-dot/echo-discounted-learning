@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [One-block MNIST](docs/10_image_b1.md). Final accuracy held, but neither B1 window consistently reduced elapsed time and arithmetic. |
+| **Last experimental work** | 2026-12-28. [Full versus one-block MNIST](docs/11_echo_compare.md). Full histories and B1 tied on target epoch in all 64 paired comparisons. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -222,11 +222,30 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 14 — Experiment 6, is one-block compression hiding an image learning gain? (2026-12-28)
+
+- **Question.** Does replacing B1's product of averages with the full sum of per-visit outer products recover a repeatable reduction in updates to held-out quality?
+- **Fixed design.** Keep Plan 13 splits, targets, optimizer, α, model, batch sizes, orders, schedules, 50 epochs and delayed and final checks. Replay seeds 2001–2008 and separately confirm on 3001–3008. Run both windows (41–160 and 201–400), full and B1, alongside LS8, LS20, LS0 and plain SGD on each seed and size. Use one trajectory per condition. Compare learning, not instrumented runtime. Check replay against Experiment 5. The fixed pixel layer and bias sums are exact. Keep every visit separately for full hidden and output matrix products. Compare with dense per-example autograd and verify common prefixes.
+- **Mechanism.** On the same weights and identical visit history, measure differences in forward and backward corrections, the batch gradient and the change from ordinary SGD. Separate these local differences from trajectories trained under each rule. Report matched validation curves after the third active visit (the first possible difference) and delayed and final test accuracy.
+- **Decision.** A rescue requires successful full EDL to reach the original three-check target at least one epoch earlier than B1 and the fastest successful conventional schedule, retaining delayed and final test accuracy within 0.5 percentage points of both. Require successful comparators, a hit after compression could matter and ≥3/4 wins in each four-seed half of both panels for a repeatable result. Count ineligible pairs and failures separately. Also report full versus B1 alone, versus the matched loss switch and any effect when the original target comes too early. No retuning or conclusions about image tasks in general.
+
+---
+
+### Plan 14a — higher-target sensitivity (2026-12-28)
+
+- The original 1k direct replays all reached target before compression could change the gradient. Apply Plan 13a's existing 90% and 91% (1k), 97% and 97.5% (10k) validation-only thresholds to the recorded curves, preserving the five-epoch retention check. Report full-only and B1-only passes and changes in qualifying epochs on common passes. Do not rescore test data, change the main rule or use these diagnostics for tuning.
+
+### Plans 14–14a outcomes (2026-12-28)
+
+- Completed 256 trajectories. All 64 primary comparisons tied in qualifying epoch, including 50 where the third active visit could affect qualification. Neither representation consistently beat the earliest qualifying control. Full and B1 each won seven earlier crossings across secondary thresholds. The median batch gradient error on full-trained histories was 0.273%. [Report](docs/11_echo_compare.md) · [Evidence](results/echo_compare/) · [Replay](docs/04_code_and_results_guide.md#14-plan-14-full-versus-one-block-echoes).
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
-**Next for image efficiency.** Test whether a correction can save more updates than the matched smoothing schedule on fresh splits. Compare full and one-block hidden histories at identical weights to isolate approximation error before optimizing kernels. See [Experiment 5](docs/10_image_b1.md) and [the diagnostic](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
+**Next for image efficiency.** Keep B1 for the next mechanism test. Compare how the echo-induced gradient change aligns with an independent validation gradient on modular addition and MNIST at matched training stages. Reserve separate evaluation data to avoid tuning on the final outcomes. See [Experiment 6](docs/11_echo_compare.md). The earlier campaign backlog follows.
 
 1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash

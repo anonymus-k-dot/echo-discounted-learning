@@ -359,3 +359,31 @@ Files in [results/image_b1](../results/image_b1/) use prefix `v1_mnist_h512x2_b2
 | [CSV](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_v89-96.csv) | Seed and round decisions. Ratios divide B1 by its comparator, accuracy gaps are B1 minus control in percentage points, blank means unavailable. |
 | [Chart](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_v89-96.png) | Time, modeled work and accuracy comparisons. |
 | [Operator check](../results/image_b1/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_B1u41-160_201-400_SGD_LS0-8-20_e50_s2001-2008_r3_n1000-10000_bs50-500_lr03-10_operators_s2001.json) | Untimed matrix product counts by phase, verified against all saved epochs. |
+
+## 14. Plan 14 full versus one-block echoes
+
+[Experiment 6](11_echo_compare.md) uses [compare_echoes.py](../experiments/compare_echoes.py) to run paired learning trajectories and evaluate both representations at the same weights. [analyze_echoes.py](../experiments/analyze_echoes.py) checks the trajectories, compares the original seeds with Experiment 5 and summarizes learning and gradient discrepancies. [test_compare_echoes.py](../experiments/test_compare_echoes.py) covers ties, missing comparisons, early crossings, accuracy margins, higher thresholds and pooling of squared errors.
+
+Audit existing files from the repository root with Python alone. The analyzer also reads the archived Experiment 5 JSONL files.
+
+```powershell
+python -B experiments/test_compare_echoes.py -v
+python -B experiments/analyze_echoes.py
+```
+
+A fresh replay needs the local MNIST IDX files and CUDA. The plot uses Matplotlib. Use an unused alphanumeric tag because outputs are created exclusively.
+
+```powershell
+python -B experiments/compare_echoes.py --check
+python -B experiments/compare_echoes.py --tag replay1
+python -B experiments/analyze_echoes.py --tag replay1 --csv --plot
+```
+
+[results/echo_compare](../results/echo_compare/) uses prefix `v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50` followed by the optional tag. Each JSONL starts with metadata. Each following record contains an independently trained network's 50 validation checkpoints, qualification epoch, delayed and final test counts and pass flag. `probes` begins at the third active visit. For each active epoch and metric the four numbers are sums of squared full norms, squared B1 norms, squared differences and dot products. The metadata supplies the order of the metrics. These are instrumented learning runs. No elapsed time comparisons are implied.
+
+| Evidence | Contents for [§8.14](03_echo_discounted_learning.md) and [Experiment 6](11_echo_compare.md) |
+|---|---|
+| [1k replay](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000_bs50_lr03_v89_s2001-2008.jsonl) and [1k fresh](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000_bs50_lr03_v89_s3001-3008.jsonl) | Batch 50, learning rate 0.03, 89% target. |
+| [10k replay](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n10000_bs500_lr10_v96_s2001-2008.jsonl) and [10k fresh](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n10000_bs500_lr10_v96_s3001-3008.jsonl) | Batch 500, learning rate 0.10, 96% target. |
+| [CSV](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000-10000_bs50-500_lr03-10_v89-96_s2001-2008_3001-3008.csv) | Paired outcomes by seed, size and window. Positive epochs saved favor full EDL. Accuracy gaps are full minus B1 in percentage points. Error ratios are fractions. Empty entries are unavailable. |
+| [Chart](../results/echo_compare/v1_mnist_h512x2_b20_m9_wd0005_a25_ls10_full-B1u41-160_201-400_SGD_LS0-8-20_e50_n1000-10000_bs50-500_lr03-10_v89-96_s2001-2008_3001-3008.png) | Correction and gradient errors at fixed weights versus final test gaps after separate training. |

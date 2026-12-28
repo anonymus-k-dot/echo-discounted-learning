@@ -240,6 +240,12 @@ Across 288 MNIST runs, early and direct B1 both kept final accuracy within 0.5 p
 
 ---
 
+### 8.14 Full versus one-block MNIST echoes (2026-12-28)
+
+Full and one-block EDL reached the same qualifying epoch in all 64 paired MNIST comparisons across eight original and eight new seeds, including the 50 pairs where compression could affect qualification. The median relative batch gradient error at common weights on the full-trained path was 0.273%. Final test accuracy differed by at most 0.07 percentage points. Both methods beat the earliest successful conventional schedule by one epoch on the same six of sixteen early 10k splits. Preserving every outer product did not recover a consistent learning advantage. [Experiment 6](11_echo_compare.md) · [Run records](../results/echo_compare/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections
