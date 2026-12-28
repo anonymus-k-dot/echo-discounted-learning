@@ -11,6 +11,7 @@ Contents:
 6. Facts recorded only in the working session
 7. Pitfalls
 8. [Plan 8 compute diagnostic](#8-plan-8-compute-diagnostic)
+9. [Plan 9 modular EDL windows](#9-plan-9-modular-edl-windows)
 
 ---
 
@@ -217,3 +218,32 @@ python -B experiments/compute_check.py --out results/compute_v1_mnist_w512x2_b12
 ```
 
 The full run refuses an existing output. Use a new suffix for each repeat. The filename encodes protocol version, image geometry, batch, optimizer settings, α, seeds and epochs. Within a report the method field distinguishes plain SGD, label smoothing and factored EDL. Synthetic timings identify methods by key. In validation results, `89_x3` records the third consecutive observation meeting 89%, and a null target indicates no crossing in budget.
+
+## 9. Plan 9 modular EDL windows
+
+[window_grok.py](../experiments/window_grok.py) switches between ordinary SGD and the existing full EDL trainer, preserving model parameters and momentum. [analyze_windows.py](../experiments/analyze_windows.py) verifies the grid, update counts, checkpoint rule and cost model, prints paired comparisons, and optionally draws a chart. [The report](06_windows.md) gives the decision, limitations and interpretation.
+
+For the saved results run `python -B experiments/analyze_windows.py` at the repository root. This needs PyTorch but no GPU. For a fresh replay run the commands below in order on a CUDA GPU. Use the same unused alphanumeric tag throughout. The last flag requires Matplotlib and can be omitted. No download or external dataset is needed.
+
+```powershell
+python -B experiments/window_grok.py screen --tag repeat1
+python -B experiments/window_grok.py select --tag repeat1
+python -B experiments/window_grok.py confirm --tag repeat1
+python -B experiments/window_grok.py extra --tag repeat1
+python -B experiments/window_grok.py delayed --tag repeat1
+python -B experiments/analyze_windows.py --tag repeat1 --delayed
+python -B experiments/analyze_windows.py --tag repeat1 --pooled
+python -B experiments/analyze_windows.py --tag repeat1 --plot
+```
+
+Files in [results/windows](../results/windows/) share prefix `v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01` followed by the optional tag. Existing output files are protected. The screen uses 0 for development. Confirmation uses seeds 5–8. The extra stage reuses those seeds for exploratory comparisons. A replay may select a different window. Its extra stage still evaluates the same fixed follow-up grid.
+
+| Suffix | Contents |
+|---|---|
+| [screen_s0.jsonl](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_screen_s0.jsonl) | Shared-prefix screening trajectories, including conventional and continuous controls. Use for validation selection only. |
+| [confirm_s5-8.jsonl](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_confirm_s5-8.jsonl) | Independently timed primary replays, controls and diagnostic neighbors. |
+| [extra_s5-8.jsonl](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_extra_s5-8.jsonl) | Exploratory short and long windows and matched loss-switch controls. |
+| [delayed_s9-12.jsonl](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_delayed_s9-12.jsonl) | Independent timing replication on seeds 9–12. Use `python -B experiments/analyze_windows.py --delayed` to validate and summarize this file alone. |
+| [comparison.png](../results/windows/v1_add97_f20_a25_lr1_wd02_m9_ls30lr2wd01_comparison.png) | Development heatmap and comparisons for the primary smoothed finish. |
+
+One record per run. The row name `s200_d200_ls` means 200 plain updates, then 200 EDL updates, then smoothed SGD. Duration zero is a conventional control. `continuous` has a null duration. The rows store correct counts, actual cumulative updates, EDL exposure, elapsed seconds and modeled billions of dense operations. `hit` is the third qualifying validation checkpoint. `last` is the delayed checkpoint or the budget endpoint on failure. `test` is a correct count at that final checkpoint, never used for development. `good` requires validation success and, for replays, final test success. The versioned protocol in the script fixes the phase settings. Neither a new seed nor a timing repeat is implied by the tag.

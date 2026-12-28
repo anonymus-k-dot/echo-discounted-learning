@@ -15,12 +15,12 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2026-12-27)
+## Current status (as of 2026-12-28)
 
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-27. Cost checks and four paired MNIST validation splits. The earlier generality campaign was stopped on 2026-10-22. |
+| **Last experimental work** | 2026-12-28. [Timed EDL windows](docs/06_windows.md). Delaying 200 EDL updates helped relative to starting immediately. Conventional training remained faster. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -122,9 +122,33 @@ Details are in `docs/03` §8.
 - **Decision.** A workload wins only if total operations to the same quality are no higher and elapsed time is lower. A cost projection or a step microbenchmark can establish feasibility thresholds only. Report failures and incomplete evidence explicitly.
 - **Outcome.** Done. A reduced dot product matched the factored SGD recurrence. Sustained 89% validation accuracy took a median 30 epochs for every method. EDL was slower than both baselines on all four splits. Synthetic RGB inputs were used for timing only. [Derivation](docs/05_compute.md) · [Diagnostic](experiments/compute_check.py) · [Evidence](results/compute_v1_mnist_w512x2_b128_lr0.03_wd0.0005_m0.9_a0.1_s1-4_e200.json).
 
+### Plan 9 — When can full EDL be switched off? (2026-12-27)
+- **Goal.** Find a contiguous EDL window which retains the update advantage and saves elapsed time and modeled arithmetic on modular addition. Use the 20% split where EDL beat label smoothing in steps on all four historical seeds. Use the original p=97 tied MLP, full batch, α=0.25, SGD momentum 0.9, lr 1, wd 0.02. No echo costs outside the window. Start the echo empty and carry momentum across switches.
+- **Screen.** Seed 0. Try starts after 0, 200 and 500 ordinary updates and durations 50, 100, 200, 300, 400, 500 and 600. Branch shared prefixes into SGD tails and, separately, the historical label smoothing recipe (lr 2, wd 0.01, smoothing 0.3). Compare plain SGD, continuous EDL and smoothing throughout. Use up to 1,600 updates for window screening. Allow 4,000 for the conventional controls. Keep validation and test halves disjoint. Development uses validation only.
+- **Decision.** Check every 50 updates. Require three consecutive ≥99% validation checks after switching off, counting the switch checkpoint, then ≥99% again 200 updates later. Record time and arithmetic at the third check and delayed check. From each tail choose the shortest successful duration that beats smoothing in updates, ties by earliest completion then earliest start. If none qualify, take the best validation endpoint as a diagnostic. Recheck the next shorter duration at the same start and compare to a shifted start if useful.
+- **Confirmation.** Fresh paired seeds 5–8, independent timed runs with rotated ordering, validation-based stopping, test evaluation only after decisions. Include the no-echo schedule with matching loss switch for a selected smoothing tail. Require ≥99% test at the delayed check. Report missed targets. Evaluate a schedule against continuous EDL and tuned smoothing separately. Require success and lower wall time and modeled arithmetic on ≥3/4 paired seeds versus a comparator for a joint win. Also report how much of the step advantage survives. Rates are local estimates, not universal boundaries.
+
+### Plan 9b — Exploratory duration and switch controls (2026-12-27)
+- **Reason.** After the development screen and the first fresh seed, the shortest passing duration may cost more total arithmetic than continuous EDL. The 1,600-update screen also stops short windows before the conventional baseline typically succeeds.
+- **Check.** After Plan 9, replay 50, 100 and 500 initial EDL updates with a smoothed finish on the same seeds 5–8. The 500-update start had the lowest development arithmetic at the third check among successful smoothed finishes. Pair every tested smoothed switch at 50, 100, 150, 200, 400 and 500 with plain SGD until that switch (reuse the primary 200 control). Reuse the 4,000-update budget and the same criteria. Keep the primary selection fixed.
+- **Decision.** Report each outcome using the Plan 9 paired rule and distinguish this exploratory follow-up from independent confirmation. Include arithmetic and time through the delayed check.
+
+### Plan 9c — Independent check of the delayed window (2026-12-28)
+- **Question.** Does moving 200 EDL updates from the beginning to updates 201–400 reproducibly help? Can a shorter delayed window retain the advantage?
+- **Before running seeds 9–12.** Keep the Plan 9 protocol. Primary window 201–400 then LS. Compare against continuous EDL, LS throughout, 200 initial EDL then LS and matching SGD-to-LS controls. Examine shorter 50/100/150-update windows after the same 200 plain updates with matched switches. Use paired seeds, fresh executions and rotate run order.
+- **Decision.** Report the primary schedule separately. Apply the same ≥3/4 paired joint-win rule at target and at retention. For the timing comparison count earlier validation completion in updates at fixed 200 EDL updates. Shorter durations are secondary. Preserve failures and both original cohorts.
+
+### Plans 9–9c outcomes (2026-12-28)
+
+- **Plan 9.** The screen selected 200 initial EDL updates then label smoothing. This cut elapsed time but failed the joint rule against continuous EDL. Moving the same exposure to steps 201–400 passed on 3/4 pairs. Plain SGD finishes missed.
+- **Plan 9b.** Exploratory 500 initial EDL updates passed against continuous EDL on 3/4 pairs at target, but took longer than the delayed 200-update window. The shortest early window retained little of the step advantage.
+- **Plan 9c.** Delaying the 200 updates improved update count over starting immediately on 3/4 new seeds. The joint rule against continuous EDL failed at target (2/4) and passed through retention (3/4). No schedule passed against smoothing throughout. [Report](docs/06_windows.md) · [Evidence](results/windows/) · [Commands](docs/04_code_and_results_guide.md#9-plan-9-modular-edl-windows).
+
 ---
 
 ## Open work, in priority order
+
+**Next for modular efficiency.** Hold the window at 201–400 and test layer-selective echoes. Measure whether active updates can approach the observed median 6.74 ms break-even allowance against smoothing while preserving update savings. See [Plan 9c](docs/06_windows.md).
 
 **Next for image efficiency.** Separate update count from time per update. Compare full and factored hidden histories from identical initial tensors, and profile reduced SGD echoes against an equally optimized baseline. See [the decision criteria](docs/05_compute.md#7-decision-and-next-test). The earlier campaign backlog follows.
 

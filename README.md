@@ -23,7 +23,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 
 ## Status and handover
 
-- **Status.** Experimental work stopped on 2026-10-22, during the generality phase. Nothing is running.
+- **Status.** The initial generality campaign stopped in October 2026. December follow-ups measured [compute costs](docs/05_compute.md) and [when to switch EDL off](docs/06_windows.md). The modular window experiment tracks elapsed time, modeled arithmetic and retained accuracy separately.
 - **Plans and open work.** Every plan, its outcome, the open work (with commands) and the decision log are in **`plan.md`**. New plans go there before work starts.
 - **`blog/`.** A draft blog post and a claim-by-claim evidence checklist exist only in the local working copy, because `blog/` is excluded in `.git/info/exclude`. Their substantive content is in `docs/03` §8–§9 and `docs/04`.
 
@@ -37,6 +37,8 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | `docs/02_confirmatory_preregistration.md` | Frozen design, Amendment A (adds the label-smoothing baseline before any confirmatory run), the confirmatory results, and post-hoc notes. |
 | `docs/03_echo_discounted_learning.md` | Consolidated results, mechanism evidence, failures, novelty assessment, generality results (§8), corrections (§9). |
 | `docs/04_code_and_results_guide.md` | Every module, script and result file; naming conventions; how to reproduce each number; facts recorded only in the working session; pitfalls. |
+| [docs/05_compute.md](docs/05_compute.md) | Arithmetic model, image benchmarks and the time needed to break even. |
+| [docs/06_windows.md](docs/06_windows.md) | Timed full-echo windows on modular addition, including matched no-echo controls. |
 
 ## Code
 

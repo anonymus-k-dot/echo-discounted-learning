@@ -212,6 +212,12 @@ On four paired MNIST training/validation splits, factored EDL with a reduced SGD
 
 ---
 
+### 8.9 Timed modular EDL windows (2026-12-28)
+
+On 20% modular addition, full EDL on updates 201–400 between ordinary SGD and smoothed SGD passed the sustained validation and delayed test checks on eight seeds. Median time to target was 6.96 s against 21.34 s for continuous EDL and 3.84 s for plain SGD through update 200 followed directly by smoothing. The window used less modeled arithmetic than continuous EDL at target in 5/8 pairs. The original joint win against continuous EDL missed the replication threshold on seeds 9–12 at target. No window met the joint rule against smoothing throughout. [Full results and limitations](06_windows.md) · [Run records](../results/windows/).
+
+---
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections
