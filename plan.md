@@ -20,9 +20,9 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-29. [Layer direction and temporal structure](docs/15_structure.md). Matching layer lengths and temporal cosines failed to recover the modular advantage. Hidden-layer scrambling caused the largest delay. |
+| **Last experimental work** | 2026-12-29. [Modular operation replication](docs/16_operations.md). Full EDL passed all six settings across multiplication, subtraction and sum of squares. B1 passed five. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
-| **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
+| **Generality** | Replicated on three additional modular tasks with the same MLP. No consistent MNIST efficiency benefit. Other architectures and broader transfer remain open (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
 | **Running jobs** | None. No job, server or scheduled task belongs to this project. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
@@ -318,6 +318,26 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 19 — Experiment 11, modular operation replication (2026-12-29)
+
+- Replicate §8.1 on seeds 1–4 as planned. Cross multiplication, subtraction and sum of squares modulo 97 with 20% and 30% training. Use paired initial weights and input partitions. Primary arms are the original continuous full-history EDL (discount 0.25, learning rate 1, decay 0.02), SGD and SGD with smoothing 0.3 (both learning rate 2, decay 0.01). Secondary arms are B1 on updates 201–400 and its exact no-echo schedule, both using rate 1 and decay 0.02 through 400 then switching to smoothed SGD. Full batches, momentum 0.9, no tuning.
+- Use identical 50-update checks and a 6,000-update hit deadline for all methods. Split unseen pairs in half for validation and test. Stop 200 updates after the first three consecutive validation checks at or above 99%, or at the deadline for a miss. Require validation and test at 99% at the delayed check. Also report the first 99% crossing on all unseen pairs as a descriptive bridge to the old seed-0 table. No test feedback, runtime claim or comparison of long-run final accuracy.
+- Decide separately by operation and fraction. Require retained full EDL strictly earlier than both conventional arms on at least 3/4 seeds. Count finite misses as slower, never give misses an invented time. A tie or numerical failure cannot earn a win. Report paired savings on common hits, retention, failures and misses. Evaluate B1 separately against all three conventional schedules and report the paired switch-only comparison. This is a small replication across related tasks, not a claim of independent domains.
+
+---
+
+### Plan 19 descriptive split check (2026-12-29)
+
+- Report the fraction of test inputs with a training equivalent under operand swap for multiplication, and swap and independent sign changes for the sum of squares. Also count subtraction pairs with a swapped training input, where swapping negates the label. This quantifies a limitation of random ordered-pair splits. Keep these counts separate from the success criteria and do not infer which strategy the model learned.
+
+---
+
+### Plan 19 outcome (2026-12-29)
+
+- All 120 trajectories completed. Full EDL passed the joint rule on every seed in all six settings. B1 beat its switch-only control in all 24 cases but tied smoothed SGD twice on 30% sum of squares. Median symmetry overlap on that test split was 91.63%. [Report](docs/16_operations.md) · [Evidence](results/operations/) · [Replay](docs/04_code_and_results_guide.md#19-plan-19-modular-operation-replication).
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
@@ -330,9 +350,7 @@ Details are in `docs/03` §8.
    ```
 2. **Compute-matched comparison** against SGD + label smoothing. Full-workload FLOP measurements and controlled modular timings remain open after Plan 8.
 3. **EDL on a transformer** with a frozen-preconditioner optimizer. The e5 trainer supports it via `--arch tf --opt fadam --freeze_at 1000`. This has never been run, and lr and wd are untested. The baseline to beat is frozen Adam at 23,000 steps. Choosing α is an open question, because λ_min(C₀) is about 0 for this transformer.
-4. **Multi-seed replication of the other-operation results** (seeds 1–4):
-   - EDL: `e1_loo_grok.py --op sub|mul|x2y2 ... --tag _gen`;
-   - baselines: `base_grok.py --op ...`.
+4. **Hold out entire symmetry groups** in the other operations and track their accuracy separately. [Experiment 11](docs/16_operations.md) replicated the update advantage on random ordered-pair splits. Efficiency on these operations is still unmeasured.
 5. **Anti-windup cap for label noise.** A `cap` option exists in `src/loo_toy.py` and `src/loop_mlp.py`, but only `e2_loop_mnist.py --cap` exposes it on the command line. It has never been run.
 6. **Adaptive α**: κ = 0.75, and κ = 0.5 at 15% train (`e1_loo_grok.py --kappa ...`).
 7. **Save the session-only checks as scripts.** Their numbers are recorded in `docs/04` §6, but the code that produced them was not saved:

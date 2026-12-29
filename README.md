@@ -13,6 +13,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - to 90% test at 15%: 5.7× on one seed; on the other three, label smoothing never got there in 5× the steps.
 
   Those pre-registered speed-ups count optimizer steps. In a later [repeated timing study](docs/09_repeat.md) on 20% modular addition, one-block EDL saved a median 34.7% in time and 42.7% in modeled arithmetic across eight new seeds against the fastest eligible analytic SGD schedule per seed.
+  - [Four-seed replication on other operations](docs/16_operations.md) found earlier sustained 99% accuracy for full EDL than both plain and smoothed SGD in 24/24 comparisons across multiplication, subtraction and sum of squares. One-block EDL passed five of six settings. The comparison measured updates. The same architecture, modulus and random ordered-pair split limit the scope of the result.
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
   - [Validation gradient probes](docs/12_alignment.md) found that ordinary training gradients strongly opposed generalization during the modular addition window. EDL reduced that conflict on eight fresh seeds. On MNIST, gradients already aligned with validation on average and EDL slightly weakened their direction despite small immediate loss gains.
   - [Component ablations](docs/13_components.md) found that keeping just the perpendicular correction reached and retained 99% on all 16 modular seeds. Parallel-only training collapsed. Neither isolated component reliably recovered B1's smaller learning gain on early 10k MNIST. The ablations measure learning, with extra work to obtain both gradients.
@@ -22,7 +23,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
   - It is harmful with label noise.
-  - Generality checks have one seed each, and EDL was never run on a transformer.
+  - EDL remains untested on a transformer. The modular results do not establish broad transfer to other domains.
   - Full details are in `docs/03`.
 
 ## Status and handover
@@ -52,6 +53,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/13_components.md](docs/13_components.md) | Four matched training rules, perpendicular and parallel ablations, and an independent modular replication. |
 | [docs/14_directions.md](docs/14_directions.md) | Five training rules with per-update magnitude controls on modular addition and MNIST. |
 | [docs/15_structure.md](docs/15_structure.md) | Layer and temporal controls, selective direction changes and a corrected temporal match. |
+| [docs/16_operations.md](docs/16_operations.md) | Full and one-block EDL on three other modular operations with four seeds and two training fractions. |
 
 ## Code
 

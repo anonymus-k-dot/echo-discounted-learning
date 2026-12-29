@@ -21,6 +21,7 @@ Contents:
 16. [Plan 16 correction components](#16-plan-16-correction-components)
 17. [Plan 17 direction controls](#17-plan-17-direction-controls)
 18. [Plan 18 layer direction and temporal structure](#18-plan-18-layer-direction-and-temporal-structure)
+19. [Plan 19 modular operation replication](#19-plan-19-modular-operation-replication)
 
 ---
 
@@ -492,3 +493,25 @@ python -B experiments/analyze_structure.py --tag replay1 --csv --plot
 - [analyze_structure.py](../experiments/analyze_structure.py) audits trajectories and numerical tolerances before merging the repeated controls and computing decisions. [test_structure.py](../experiments/test_structure.py) exercises the signed permutations, preserved layer projections, time statistics, constrained correction, thresholds and rejection of mismatched anchors.
 - [Plan 18 raw data](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT_E-H-O-EHO_s7001-7016.jsonl) and [Plan 18a raw data](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q-LTfixO_i10_s7001-7016.jsonl) use the trajectory fields in §16. The header carries grid, seeds, arms, RNG offset and lags. Per arm, `structure` contains maximum norm and angle errors, fractions of squared correction length summed over time in embedding, hidden and output order, and four temporal arrays. Each array holds mean absolute off-diagonal cosine, mean absolute difference from Q's corresponding cosines, then mean signed cosines at lags 1, 10, 50 and 100. Only the nonzero visits 202–400 enter those arrays. Regenerate the training runs for full vectors.
 - [Combined CSV](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT-LTfixOi10_E-H-O-EHO_s7001-7016.csv) contains one row per seed, method and threshold. It keeps the invalid initial LT match, flagged by `valid=0`. The follow-up LT is labeled `LTfix`. Accuracy is a fraction. Positive `q_saved` is a saving by Q on common hits, `q_win` includes retention and the final margin, and blank recovery flags mean the conventional/Q pair was ineligible. [Chart](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT-LTfixOi10_E-H-O-EHO_s7001-7016.png) shows all primary hits and misses for the valid methods.
+
+## 19. Plan 19 modular operation replication
+
+[Experiment 11](16_operations.md) and [§8.19](03_echo_discounted_learning.md#819-modular-operation-replication-2026-12-29) use the paired runs below. Check the saved results on CPU with PyTorch from the repository root.
+
+```powershell
+python -B experiments/test_operations.py -v
+python -B experiments/analyze_operations.py
+```
+
+To rerun on CUDA with generated pairs, choose the same unused alphanumeric suffix for both commands. The tag follows the seed range. Output creation is exclusive. Matplotlib is needed only for the chart.
+
+```powershell
+python -B experiments/operation_replication.py --tag replay1
+python -B experiments/analyze_operations.py --tag replay1 --csv --plot
+```
+
+- [operation_replication.py](../experiments/operation_replication.py) builds each split and initialization once and clones it for five full-batch paths. Continuous EDL uses [MaskedEcho](../experiments/layer_grok.py) with all histories enabled. The other paths use [the analytic SGD step and one-block trainer](../experiments/factor_grok.py). CUDA graphs replay only fixed recurrences. The first small graph check at modulus 13 produced nonfinite values before the experiment began. The saved check uses a reduced-width model with the study's modulus and 20% split. It compares parameters, momentum and all applicable histories after 100 steps.
+- [analyze_operations.py](../experiments/analyze_operations.py) audits the grid, counts, initial scores, shared B1 and LS400 prefix, consecutive hits, stopping and delayed checks. It regenerates training and test inputs to measure symmetry overlap. [test_operations.py](../experiments/test_operations.py) checks the operations, paired sampling, full-history updates against [the original trainer](../src/loo_toy.py), conventional updates against autograd, thresholds, failures, misses and ties.
+- [Raw JSONL](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.jsonl) starts with device, software, graph errors, ordered grid and stopping parameters. Each subsequent record contains all five methods for one operation, fraction and seed. Curves store update counts, training, validation and test correct counts, and validation cross-entropy. A null hit means no qualifying streak. Failure records a nonfinite checkpoint.
+- [Per-run CSV](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.csv) has one row per trajectory. Accuracies are fractions. `hit` is the third validation check and `first_unseen` is the descriptive first 99% crossing on the combined unseen split. Positive `saved_*` means fewer updates than that comparator on a common hit. `joint` requires the win against every designated comparator. Blank entries denote inapplicable comparisons or missing observations. `related_test` counts test inputs related to a training pair under the specified symmetries. `unrelated_floor` bounds delayed accuracy from below on all remaining test pairs by assigning every error to them.
+- [Chart](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.png) shows individual hits and misses. The two training fractions have separate horizontal scales. Fixed hyperparameters and the differences from the seed-0 log are in the report.

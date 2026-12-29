@@ -99,6 +99,8 @@ Sections 8.1–8.7 cover runs made on 2026-10-22, after the confirmatory test, a
 
 ### 8.1 Other operations
 
+The original development table below is preserved. See [§8.19](#819-modular-operation-replication-2026-12-29) for the four-seed replication with matched evaluation cadence and a separate retention test.
+
 Same model and EDL settings as §3 (α = 0.25, lr 1.0, wd 0.02). Steps to test ≥ 99%:
 
 | Operation | Train fraction | EDL | SGD + LS (lr 2.0, wd 0.01, ls 0.3) | Plain SGD (lr 2.0, wd 0.01) |
@@ -261,6 +263,10 @@ Perpendicular-only EDL reached and retained 99% on all 16 fresh modular addition
 ### 8.18 Layer direction and temporal structure (2026-12-29)
 
 Perpendicular-only EDL reached and retained 99% on 16/16 fresh addition seeds in a median 1,275 updates. The initial within-layer fixed remapping failed its temporal tolerance. A follow-up corrected the output correlations and passed all geometry checks, yet recovered the gain on 0/13 eligible pairs. Scrambling only the hidden residual cost a median 1,725 updates among common hits, compared with 300 for embedding and 150 for output. The hidden intervention changed more of the correction and also hurt training accuracy. Temporal consistency under random remapping was insufficient, and its necessity for the actual EDL direction remains open. [Experiment 10](15_structure.md) · [Results](../results/structure/).
+
+### 8.19 Modular operation replication (2026-12-29)
+
+Full-history EDL reached sustained 99% earlier than plain and smoothed SGD and retained the target on both delayed splits in 24/24 paired cases. At 20% training its median paired update savings over smoothed SGD were 64.99% for multiplication, 72.04% for subtraction and 43.06% for sum of squares. At 30% they were 35.42%, 36.61% and 20.00%. One-block EDL passed five of six settings, with two ties against smoothed SGD on 30% sum of squares. Random ordered-pair splits allow symmetry-related inputs on opposite sides, especially for sum of squares. This extends the result to related tasks on the same architecture. Time and computation remain unmeasured on these operations. [Experiment 11](16_operations.md) · [Results](../results/operations/).
 
 ---
 
