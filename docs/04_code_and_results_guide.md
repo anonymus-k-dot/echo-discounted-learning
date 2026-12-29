@@ -22,6 +22,7 @@ Contents:
 17. [Plan 17 direction controls](#17-plan-17-direction-controls)
 18. [Plan 18 layer direction and temporal structure](#18-plan-18-layer-direction-and-temporal-structure)
 19. [Plan 19 modular operation replication](#19-plan-19-modular-operation-replication)
+20. [Plan 20 transformer transfer](#20-plan-20-transformer-transfer)
 
 ---
 
@@ -515,3 +516,29 @@ python -B experiments/analyze_operations.py --tag replay1 --csv --plot
 - [Raw JSONL](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.jsonl) starts with device, software, graph errors, ordered grid and stopping parameters. Each subsequent record contains all five methods for one operation, fraction and seed. Curves store update counts, training, validation and test correct counts, and validation cross-entropy. A null hit means no qualifying streak. Failure records a nonfinite checkpoint.
 - [Per-run CSV](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.csv) has one row per trajectory. Accuracies are fractions. `hit` is the third validation check and `first_unseen` is the descriptive first 99% crossing on the combined unseen split. Positive `saved_*` means fewer updates than that comparator on a common hit. `joint` requires the win against every designated comparator. Blank entries denote inapplicable comparisons or missing observations. `related_test` counts test inputs related to a training pair under the specified symmetries. `unrelated_floor` bounds delayed accuracy from below on all remaining test pairs by assigning every error to them.
 - [Chart](../results/operations/v1_mul-sub-x2y2_p97_f20-30_m9_full-a25_B1u201-400_LS400_SGD_LS0_lr1wd02_lr2wd01ls30_v50_t6000_d200_s1-4.png) shows individual hits and misses. The two training fractions have separate horizontal scales. Fixed hyperparameters and the differences from the seed-0 log are in the report.
+
+---
+
+## 20. Plan 20 transformer transfer
+
+[Experiment 12](17_transformer.md) and [§8.20](03_echo_discounted_learning.md#820-transformer-transfer-2026-12-29) use these files. Run from the repository root with PyTorch. The following checks use the saved results and need no GPU.
+
+```powershell
+python -B experiments/test_transformer.py -v
+python -B experiments/analyze_transformer.py
+```
+
+To reproduce on CUDA, choose an unused alphanumeric tag and keep it the same throughout. The scripts append it just before each file extension and create outputs exclusively. Matplotlib is required for the chart. A different development selection stops the paired runner so the named comparison cannot silently change. The verification step expects the environment used for the paired run.
+
+```powershell
+python -B experiments/transformer_screen.py --tag replay1
+python -B experiments/transformer_transfer.py --tag replay1
+python -B experiments/verify_transformer.py --tag replay1
+python -B experiments/analyze_transformer.py --tag replay1 --csv --plot
+```
+
+- [transformer_screen.py](../experiments/transformer_screen.py) produces the [seed-0 JSON](../results/transformer/v1_add97f30_tf128h4ff512_freeze1000_u1001-1200_lr001wd1_b90-98_a25e-2to-9_s0.json). The file names the full candidate range. It records an eager check and training-only stability checks in descending discount order up to the first success.
+- [transformer_transfer.py](../experiments/transformer_transfer.py) produces the [four-seed JSONL](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004.jsonl). The header records the environment and fixed configuration. Each seed has a shared warmup time, relative weight changes at update 1,200 when available and four trajectories. The labels `EDL` and `small` refer to 0.25 and 0.0025. Each curve stores counts and losses on training and validation. The delayed test count is separate. A failure records the first detected nonfinite checkpoint. The runner uses [echo layers](../src/echo_layers.py), an answer-position readout and CUDA graphs.
+- [verify_transformer.py](../experiments/verify_transformer.py) produces the [ten-step replay JSON](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004_verify10.json). It repeats the four warmups, then checks the original full-token trainer on each update. Each boolean records finiteness of the named state. It also compares eager and graph weights on the secondary and AdamW paths.
+- [analyze_transformer.py](../experiments/analyze_transformer.py) checks the paired grid, shared prefixes, diagnostics, consecutive thresholds, stopping and delayed retention. The [CSV](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004.csv) gives one row per arm and seed. Accuracies are fractions. The milestone columns give third checks. Positive `saved_*` counts updates saved on common retained hits. A blank denotes an unavailable or inapplicable value. The [chart](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004.png) plots validation curves, qualifying checks and primary failures.
+- [test_transformer.py](../experiments/test_transformer.py) checks model and gradient equivalence, frozen updates, the original echo trainer, explicit per-example autograd, stability selection, threshold streaks, the deadline, retention and paired wins.

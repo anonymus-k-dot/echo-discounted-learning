@@ -23,7 +23,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
   - It is harmful with label noise.
-  - EDL remains untested on a transformer. The modular results do not establish broad transfer to other domains.
+  - On a [one-layer transformer](docs/17_transformer.md), α = 0.25 caused numerical failure on all four modular addition seeds. At α = 0.0025, EDL and the matched frozen control retained 99% on the same three seeds. EDL saved a median of zero updates on those pairs and took longer on all four runs.
   - Full details are in `docs/03`.
 
 ## Status and handover
@@ -54,6 +54,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/14_directions.md](docs/14_directions.md) | Five training rules with per-update magnitude controls on modular addition and MNIST. |
 | [docs/15_structure.md](docs/15_structure.md) | Layer and temporal controls, selective direction changes and a corrected temporal match. |
 | [docs/16_operations.md](docs/16_operations.md) | Full and one-block EDL on three other modular operations with four seeds and two training fractions. |
+| [docs/17_transformer.md](docs/17_transformer.md) | Transformer transfer, discount stability, paired AdamW and frozen controls, time and memory. |
 
 ## Code
 
@@ -68,6 +69,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | `experiments/e1_loo_grok.py` | Main toy experiment (modes `std` / `loo` / `rand`, α, adaptive κ, probes). |
 | `experiments/base_grok.py` | Baselines: AdamW, SGD, label smoothing, Grokfast, ⊥Grad, Muon-style, function-space EDL. |
 | `experiments/base_grok_arch.py` | Same baselines on the transformer, plus frozen-preconditioner Adam. |
+| `experiments/transformer_transfer.py` | Four paired transformer arms. See [the guide](docs/04_code_and_results_guide.md#20-plan-20-transformer-transfer) for screening, replay and scoring. |
 | `experiments/analyze_conf.py` | Evaluates the pre-registered criteria. |
 | `experiments/diag_grok_baseline.py`, `diag_grok_readout.py` | Testbed timing; readout-vs-features diagnostic. |
 | `experiments/a1_ntk_spectrum.py`, `a2_lambda_init.py` | Kernel spectrum along training; λ_min at initialization by architecture. |

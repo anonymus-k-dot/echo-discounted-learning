@@ -124,7 +124,7 @@ Files: `results/e1/sgd_loo_{sub,mul,x2y2}_*_gen.json`, `results/base_gen.jsonl`,
 | Tied MLP, 20% / 15% train | 0.443 / 0.480 | 0.27 / 0.29 | α = 0.25 works |
 | Untied-embedding MLP | 0.411 | 0.246 | factored trainer: α = 0.1 works, α = 0.25 fails |
 | MNIST MLP 784-512-512-10, 1k examples | 0.043 | 0.026 | α ≥ 0.25 degraded late; α = 0.1 gave no gain (§8.3) |
-| One-layer transformer, d = 128 / 64 | −1.5e-6 / −7.0e-6 (numerically zero) | — | EDL never run |
+| One-layer transformer, d = 128 / 64 | −1.5e-6 / −7.0e-6 (numerically zero) | — | No EDL in the original campaign. See §8.20 for d = 128. |
 
 **Hypothesis, not established:** "α ≈ 0.6·λ_min(C₀)" as a tuning-free rule.
 - It fits the tied MLP and is consistent with the MNIST null result.
@@ -189,7 +189,7 @@ The planned κ = 0.75 runs and the κ = 0.5 run at 15% were never executed.
 
 ### 8.6 Transformers
 
-No EDL run on a transformer exists. Baselines only, for a one-layer, LayerNorm-free transformer with d = 128 at 30% train (`experiments/base_grok_arch.py`):
+The October campaign measured baselines only on a one-layer, LayerNorm-free transformer with d = 128 at 30% train (`experiments/base_grok_arch.py`).
 
 | Optimizer | Outcome | File |
 |---|---|---|
@@ -199,7 +199,7 @@ No EDL run on a transformer exists. Baselines only, for a one-layer, LayerNorm-f
 | Same, frozen at step 100 or 300 | fails | `results/base_tf_fadam.jsonl` |
 | d = 64 baselines | killed; file empty | `results/base_tf64.jsonl` |
 
-**Next step, never taken:** EDL on top of the frozen-preconditioner optimizer (`e5_edl_echo.py --arch tf --opt fadam --freeze_at 1000`). How to choose α there is open, because λ_min(C₀) ≈ 0 (§8.2).
+**Update 2026-12-29.** [§8.20](#820-transformer-transfer-2026-12-29) tests a bounded EDL window after freezing the preconditioner at step 1,000. Choosing α from λ_min(C₀) remains unresolved because the estimate is near zero (§8.2).
 
 ### 8.7 Implementation notes from this phase
 
@@ -267,6 +267,10 @@ Perpendicular-only EDL reached and retained 99% on 16/16 fresh addition seeds in
 ### 8.19 Modular operation replication (2026-12-29)
 
 Full-history EDL reached sustained 99% earlier than plain and smoothed SGD and retained the target on both delayed splits in 24/24 paired cases. At 20% training its median paired update savings over smoothed SGD were 64.99% for multiplication, 72.04% for subtraction and 43.06% for sum of squares. At 30% they were 35.42%, 36.61% and 20.00%. One-block EDL passed five of six settings, with two ties against smoothed SGD on 30% sum of squares. Random ordered-pair splits allow symmetry-related inputs on opposite sides, especially for sum of squares. This extends the result to related tasks on the same architecture. Time and computation remain unmeasured on these operations. [Experiment 11](16_operations.md) · [Results](../results/operations/).
+
+### 8.20 Transformer transfer (2026-12-29)
+
+On 30% modular addition with the §8.6 transformer, discounting each example's own history during updates 1,001–1,200 at α = 0.25 caused numerical failure on 4/4 seeds. The original trainer reproduced nonfinite loss within six EDL updates. At α = 0.0025, selected on seed 0 for training stability, EDL and frozen preconditioning alone both reached and retained 99% on the same 3/4 seeds. EDL was 200 updates earlier, 600 later and tied on those pairs. It beat both frozen and AdamW on 0/4 seeds. History storage was 2.21 GiB and all four timed runs took longer than frozen. The optimizer also changed from the MLP study, so this result leaves the cause of the transfer failure open. [Experiment 12](17_transformer.md) · [Results](../results/transformer/).
 
 ---
 

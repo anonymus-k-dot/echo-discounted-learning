@@ -1,0 +1,560 @@
+{
+  "source": {
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch": "2.14.0+cu130",
+    "started": "2026-12-29T16:59:35.280159+00:00",
+    "config": {
+      "p": 97,
+      "fraction": 0.3,
+      "width": 128,
+      "heads": 4,
+      "hidden": 512,
+      "lr": 0.001,
+      "wd": 1.0,
+      "mom": 0.9,
+      "beta": 0.98,
+      "eps": 1e-08,
+      "alpha": 0.25,
+      "freeze": 1000,
+      "stop": 1200,
+      "every": 100,
+      "limit": 30000,
+      "delay": 500
+    },
+    "seeds": [
+      8001,
+      8002,
+      8003,
+      8004
+    ],
+    "arms": [
+      "frozen",
+      "EDL",
+      "small",
+      "AdamW"
+    ],
+    "secondary": 0.0025,
+    "precision": "highest",
+    "deterministic": true
+  },
+  "chunk": 512,
+  "records": [
+    {
+      "seed": 8001,
+      "prefix_matches": true,
+      "primary": {
+        "alpha": 0.25,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 6.928697946034654e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 6.886200871009566e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 4.204883111546183,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 4.343729899740391e+17,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": null,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": 1005
+      },
+      "small": {
+        "alpha": 0.0025,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 6.928697946034654e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 6.871830133589095e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 6.822403038763188e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 6.778911265961744e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 6.740102211873746e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": 6.703683807410459e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1007,
+            "loss": 6.670890619611064e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1008,
+            "loss": 6.64246360110911e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1009,
+            "loss": 6.619119145990262e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1010,
+            "loss": 6.599032319100724e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": null
+      },
+      "small_graph_equal": true,
+      "small_relative_error": 3.2710227969801053e-05,
+      "AdamW_graph_equal": true
+    },
+    {
+      "seed": 8002,
+      "prefix_matches": true,
+      "primary": {
+        "alpha": 0.25,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 5.530134522052681e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 5.481360241889625e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 5.458699459204758e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 1.0802864578407423,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 3.945775645738214e+16,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": null,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": 1006
+      },
+      "small": {
+        "alpha": 0.0025,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 5.530134522052681e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 5.485816807823556e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 5.446909150708696e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 5.4114351658925414e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 5.379334602419336e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": 5.351558340566658e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1007,
+            "loss": 5.3274731630903805e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1008,
+            "loss": 5.307456261835311e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1009,
+            "loss": 5.290113228005537e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1010,
+            "loss": 5.275488515122416e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": null
+      },
+      "small_graph_equal": true,
+      "small_relative_error": 3.322102566016838e-05,
+      "AdamW_graph_equal": true
+    },
+    {
+      "seed": 8003,
+      "prefix_matches": true,
+      "primary": {
+        "alpha": 0.25,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 5.697027199713667e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 5.644295660193817e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 5.599167838440877e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 0.0035308421913569986,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 104649.58078011514,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": null,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": 1006
+      },
+      "small": {
+        "alpha": 0.0025,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 5.697027199713667e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 5.651889154884769e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 5.6106845233165584e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 5.572219529300486e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 5.539519449087689e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": 5.511483932508592e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1007,
+            "loss": 5.487168488074977e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1008,
+            "loss": 5.466437001439922e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1009,
+            "loss": 5.446865210195762e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1010,
+            "loss": 5.430205028719784e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": null
+      },
+      "small_graph_equal": true,
+      "small_relative_error": 2.664180465217214e-05,
+      "AdamW_graph_equal": true
+    },
+    {
+      "seed": 8004,
+      "prefix_matches": true,
+      "primary": {
+        "alpha": 0.25,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 4.84498218115603e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 4.799695383977241e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 4.782945565832007e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 38.55212925139357,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 1.585540016957035e+23,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": null,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": 1006
+      },
+      "small": {
+        "alpha": 0.0025,
+        "checks": [
+          {
+            "step": 1001,
+            "loss": 4.84498218115603e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1002,
+            "loss": 4.805796581981818e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1003,
+            "loss": 4.7693125751917045e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1004,
+            "loss": 4.7373843185636045e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1005,
+            "loss": 4.711511606284216e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1006,
+            "loss": 4.68874691206731e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1007,
+            "loss": 4.667139999152549e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1008,
+            "loss": 4.647158781289324e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1009,
+            "loss": 4.630375234264629e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          },
+          {
+            "step": 1010,
+            "loss": 4.618405816692372e-06,
+            "weights": true,
+            "momentum": true,
+            "history": true
+          }
+        ],
+        "failure": null
+      },
+      "small_graph_equal": true,
+      "small_relative_error": 1.4651825949840713e-05,
+      "AdamW_graph_equal": true
+    }
+  ]
+}

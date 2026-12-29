@@ -20,9 +20,9 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-29. [Modular operation replication](docs/16_operations.md). Full EDL passed all six settings across multiplication, subtraction and sum of squares. B1 passed five. |
+| **Last experimental work** | 2026-12-29. [Transformer transfer](docs/17_transformer.md). The original discount failed numerically. The smaller discount gave no consistent gain over the frozen control. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
-| **Generality** | Replicated on three additional modular tasks with the same MLP. No consistent MNIST efficiency benefit. Other architectures and broader transfer remain open (`docs/03` §8). |
+| **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
 | **Running jobs** | None. No job, server or scheduled task belongs to this project. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
@@ -95,7 +95,7 @@ Details are in `docs/03` §8.
 | **Adaptive α with κ = 0.75; κ = 0.5 at 15%** | **planned; never run** | — |
 | Transformer baselines, d = 128 (SGD, AdamW, frozen Adam) | done | SGD cannot fit the training set. AdamW: 99% at 20,600. Frozen Adam (frozen at step 1,000): 23,000. `results/base_tf_*.jsonl` |
 | **Transformer baselines, d = 64** | **killed; empty file** | `results/base_tf64.jsonl` |
-| **EDL on a transformer** | **never run** | — |
+| **EDL on a transformer** | Unrun in October | See Plan 20 for the December follow-up. |
 | e4: generic trainer with `torch.func` / vmap | abandoned | Too slow (50 steps in 127 s). Replaced by `src/echo_layers.py` and e5 |
 
 ### Plan 6: write-up (2026-10-22). Done; local only.
@@ -338,6 +338,34 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 20 — Experiment 12, does EDL transfer to a transformer? (2026-12-29)
+
+- Keep the §8.6 one-layer transformer (width 128, four heads, ReLU width 512, no LayerNorm), modulo-97 addition, 30% full batch, step size 0.001, decoupled decay 1, momentum 0.9, second moment 0.98 and epsilon 1e-8. Pair seeds 8001–8004 across AdamW, the historical frozen-preconditioner optimizer and that same optimizer with full per-example EDL in a bounded window. No tuning on these seeds.
+- Clone the first 1,000 frozen-optimizer warmup steps including both moments. Freeze the second moment, initialize zero histories and discount each example's own echo by 0.25 during updates 1,001–1,200. Resume the identical frozen update with no echo afterward. Carry the MLP discount and 200-update window across architectures. Do not attribute gradients under the moving preconditioner. Verify the transformer forward, gradients, optimizer and echo updates against independent or existing implementations before interpreting results.
+- Use the first half of unseen pairs for validation and the rest for test. Check every 100 updates. Count a hit at the third consecutive validation check at 99% by update 30,000. Stop at hit + 500, requiring both validation and test at 99% there, or at the deadline for a miss. Measure 90% and 95% validation milestones descriptively. Record finite misses separately from numerical failures. Report paired step savings only on common hits.
+- Require a retained EDL hit strictly earlier than the matched frozen control on at least 3/4 seeds for a contribution from EDL. Require the same against both controls on the same 3/4 seeds for an advantage over the standard optimizer too. A finite miss loses to a retained hit. Ties and numerical failures cannot earn a win. Report storage and observed run costs descriptively, without claiming an efficiency win from a single timing per arm. This is an architecture transfer test, not a language modeling benchmark.
+
+---
+
+### Plan 20a — transformer stability screen (2026-12-29)
+
+- A development check on seed 0 yielded nonfinite logits after ten post-freeze updates at 0.25. Keep the Plan 20 primary arm. Before the four evaluation seeds, screen discounts 0.25, 0.025, 0.0025 and successive factors of ten down to 0.000000025, in descending order on seed 0 only. Stop at the first discount with finite training loss and at least 99% training accuracy at the end of the echo window and 500 steps later. No validation or test accuracy selects the discount. Record the failure checks, including an eager cross-check at 0.25.
+- If a lower discount qualifies, evaluate it as a separate secondary arm in the same paired study with the same stopping, retention and win criteria. Do not change either discount based on evaluation outcomes.
+
+---
+
+### Plan 20b — verify the early transformer failure (2026-12-29)
+
+- After the primary arm failed its first ten-update check, rerun the four saved-seed warmups. Require exact agreement with the original frozen control's prefix. Load the same state into the original full-token EchoTrainer and inspect every step up to 1,010 at both discounts. Record the first nonfinite state or logits. Check CUDA graph replay against eager execution on the smaller discount and the plain AdamW path. These diagnostic replays do not change the trial outcomes. Investigate any inconsistent failure or replay before drawing conclusions.
+
+**Outcomes for Plans 20, 20a and 20b (2026-12-29).** [Experiment 12](docs/17_transformer.md) · [Raw data and scores](results/transformer/) · [Reproduction](docs/04_code_and_results_guide.md#20-plan-20-transformer-transfer).
+
+- **20.** Neither discount met the three-seed criterion. All four primary runs failed by the first check at 1,010. At 0.0025, EDL beat frozen on one seed and AdamW on a different seed. Both EDL at 0.0025 and frozen retained 99% on the same three seeds, with zero median paired updates saved. EDL took longer on every pair and used 2.21 GiB of histories.
+- **20a.** The development screen found nonfinite loss at the 1,010 and 1,020 checks for 0.25 and 0.025 respectively. The first qualifying discount was 0.0025, with perfect training accuracy at both required checks.
+- **20b.** The four warmup curves matched exactly. The original trainer produced nonfinite loss by 1,005 or 1,006 at 0.25. The smaller discount stayed finite for the ten-step diagnostic. Eager and graph weights agreed exactly on the two optimized paths checked.
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
@@ -349,7 +377,7 @@ Details are in `docs/03` §8.
    python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _replay
    ```
 2. **Compute-matched comparison** against SGD + label smoothing. Full-workload FLOP measurements and controlled modular timings remain open after Plan 8.
-3. **EDL on a transformer** with a frozen-preconditioner optimizer. The e5 trainer supports it via `--arch tf --opt fadam --freeze_at 1000`. This has never been run, and lr and wd are untested. The baseline to beat is frozen Adam at 23,000 steps. Choosing α is an open question, because λ_min(C₀) is about 0 for this transformer.
+3. **Transformer stability.** Measure per-layer echo size, activation growth and frozen scaling before the loss explodes. [Experiment 12](docs/17_transformer.md) leaves open whether the optimizer or architecture drives the failure. Reserve fresh seeds for any revised rule.
 4. **Hold out entire symmetry groups** in the other operations and track their accuracy separately. [Experiment 11](docs/16_operations.md) replicated the update advantage on random ordered-pair splits. Efficiency on these operations is still unmeasured.
 5. **Anti-windup cap for label noise.** A `cap` option exists in `src/loo_toy.py` and `src/loop_mlp.py`, but only `e2_loop_mnist.py --cap` exposes it on the command line. It has never been run.
 6. **Adaptive α**: κ = 0.75, and κ = 0.5 at 15% train (`e1_loo_grok.py --kappa ...`).
