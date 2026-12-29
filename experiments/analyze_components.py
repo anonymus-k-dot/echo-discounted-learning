@@ -8,13 +8,13 @@ from statistics import median
 from component_ablation import ARMS, GRID, PREFIX, ROOT, SEEDS, FRESH, REPLICATION
 
 
-def audit(r):
+def audit(r, arms=ARMS, extra_echo=()):
     n, start, stop, every, limit, threshold = GRID[r["name"]]
     assert r["ntrain"] == (n or 1881)
     assert r["nscore"] == (5000 if n else 1882)
     assert r["ntest"] == (10000 if n else 3764)
     assert r["delay"] == (100 if n else 200)
-    assert tuple(r["arms"]) == ARMS
+    assert tuple(r["arms"]) == arms
     common = start//every+1+(1 if n else 0)
     ref = r["arms"]["control"]["curve"]
     for arm, a in r["arms"].items():
@@ -38,7 +38,7 @@ def audit(r):
         assert (a["final"] is None) == bool(fail)
         assert all(v is None or 0 <= v <= r["ntest"] for v in (a["delayed"], a["final"]))
         d = a["diag"]
-        if arm in ARMS[:2]:
+        if arm not in ("parallel", "perpendicular") and arm not in extra_echo:
             assert d is None
         else:
             assert d["steps"] == min(stop, fail or limit)-start

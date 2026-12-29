@@ -12,6 +12,15 @@ Contents:
 7. Pitfalls
 8. [Plan 8 compute diagnostic](#8-plan-8-compute-diagnostic)
 9. [Plan 9 modular EDL windows](#9-plan-9-modular-edl-windows)
+10. [Plan 10 layer ablations](#10-plan-10-layer-ablations)
+11. [Plan 11 bounded factored echoes](#11-plan-11-bounded-factored-echoes)
+12. [Plan 12 repeated timing](#12-plan-12-repeated-timing)
+13. [Plan 13 one-block MNIST](#13-plan-13-one-block-mnist)
+14. [Plan 14 full versus one-block echoes](#14-plan-14-full-versus-one-block-echoes)
+15. [Plan 15 validation gradient alignment](#15-plan-15-validation-gradient-alignment)
+16. [Plan 16 correction components](#16-plan-16-correction-components)
+17. [Plan 17 direction controls](#17-plan-17-direction-controls)
+18. [Plan 18 layer direction and temporal structure](#18-plan-18-layer-direction-and-temporal-structure)
 
 ---
 
@@ -436,3 +445,50 @@ python -B experiments/analyze_components.py --tag replay1 --csv --plot
 | Addition and MNIST, seeds 5001–5008 | [Trajectories](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s5001-5008.jsonl) · [Summary](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_mnist1k-10k_u41-160_201-400_e50_valhalf_s5001-5008.csv) |
 | Addition replication, seeds 5009–5016 | [Trajectories](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5009-5016.jsonl) · [Summary](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5009-5016.csv) |
 | Both addition panels | [Scoring accuracy curves and individual 99% crossings](../results/components/v1_C-B1-P-Q_global_a25_m9_add97f20_u201-400_t4000_valhalf_s5001-5016.png) |
+
+## 17. Plan 17 direction controls
+
+[Experiment 9](14_directions.md) and [§8.17](03_echo_discounted_learning.md#817-direction-controls-2026-12-29) use one matched five-arm run. From the repository root, audit the saved results and run the CPU tests with PyTorch.
+
+```powershell
+python -B -m unittest discover -s experiments -p "test_*.py"
+python -B experiments/analyze_directions.py
+```
+
+For a fresh replay, use CUDA, local MNIST and the same unused alphanumeric tag in both commands. The tag follows `valhalf` before each extension. Files are created exclusively. Only plotting needs Matplotlib.
+
+```powershell
+python -B experiments/direction_controls.py --tag replay1
+python -B experiments/analyze_directions.py --tag replay1 --csv --plot
+```
+
+- [direction_controls.py](../experiments/direction_controls.py) uses [the Experiment 8 runner](../experiments/component_ablation.py) with a custom intervention. It records perpendicular-only norms and feeds the two replay controls the corresponding scalar for each update. The fixed schedules and the distinction between matching the correction and matching the total gradient are in the report.
+- [analyze_directions.py](../experiments/analyze_directions.py) reuses the [checkpoint audit and retention checks](../experiments/analyze_components.py) and checks the complete grid, scalar traces, warm-up, lengths, angles and Pythagorean identity. [test_directions.py](../experiments/test_directions.py) covers independent noise, different local gradients, optimizer state, malformed traces, ties, misses and the final margin.
+- [Raw JSONL](../results/directions/v1_C-B1-Q-R-M_global_a25_m9_add97f20_u201-400_t4000_s6001-6016_mnist1k-10k_u41-160_201-400_e50_s6001-6008_valhalf.jsonl) starts with the device, software, grid, seeds and random seed offset. Each subsequent line contains a setting, seed and five trajectories with the same count fields as §16. The `norms` arrays follow active update order. On the perpendicular-only path `g`, `q` and `total` are ordinary, correction and combined lengths. On the replay paths `r` is the random correction length and `m` is the scaled gradient length. Each cosine uses that arm's ordinary gradient. Zero corrections have a placeholder cosine of zero.
+- [Per-seed CSV](../results/directions/v1_C-B1-Q-R-M_global_a25_m9_add97f20_u201-400_t4000_s6001-6016_mnist1k-10k_u41-160_201-400_e50_s6001-6008_valhalf.csv) gives primary outcomes followed by 90% and 95% addition checks. Accuracies are fractions. A positive `q_saved` counts updates saved by perpendicular-only against that arm on common hits. Missing hits and unavailable comparisons are blank. A `q_win` includes retention and the accuracy margin. The joint decision excludes B1. Secondary checks omit delayed test values.
+- [Addition chart](../results/directions/v1_C-B1-Q-R-M_global_a25_m9_add97f20_u201-400_t4000_s6001-6016_mnist1k-10k_u41-160_201-400_e50_s6001-6008_valhalf.png) shows median scoring accuracy and cumulative first crossings, with all seeds included. Retention is scored separately.
+
+Two descriptive CSV columns help interpret the image results. `median_q_over_g` is the within-seed median ratio of correction to ordinary gradient length over nonzero corrections. `hit_before_correction` flags a shared hit before any example could have an echo. Such seeds remain in the decision denominator.
+
+## 18. Plan 18 layer direction and temporal structure
+
+[Experiment 10](15_structure.md) and [§8.18](03_echo_discounted_learning.md#818-layer-direction-and-temporal-structure-2026-12-29) use two matched modular addition panels. Audit both files on CPU with PyTorch from the repository root.
+
+```powershell
+python -B -m unittest discover -s experiments -p "test_*.py"
+python -B experiments/analyze_structure.py
+```
+
+For a CUDA replay, use an unused alphanumeric suffix throughout. Output files are created exclusively. The plot needs Matplotlib. No image data is needed.
+
+```powershell
+python -B experiments/structure_controls.py --tag replay1
+python -B experiments/temporal_repair.py --tag replay1
+python -B experiments/analyze_structure.py --tag replay1 --csv --plot
+```
+
+- [structure_controls.py](../experiments/structure_controls.py) implements the four signed permutation controls, four within-layer interventions and time diagnostics. It uses the projection and training loop from [component_ablation.py](../experiments/component_ablation.py) and vector utilities from [direction_controls.py](../experiments/direction_controls.py). A CUDA graph replays five identical smoothed updates ten times per checkpoint. The first 50 tail updates of every arm are also executed normally. Any difference in weights or momentum stops the run.
+- [temporal_repair.py](../experiments/temporal_repair.py) repeats conventional training and perpendicular-only EDL and applies ten projected least-squares iterations to the fixed within-layer map's output component. The optional `--geometry` flag runs the development check to update 400 on seed 0 and prints geometry only.
+- [analyze_structure.py](../experiments/analyze_structure.py) audits trajectories and numerical tolerances before merging the repeated controls and computing decisions. [test_structure.py](../experiments/test_structure.py) exercises the signed permutations, preserved layer projections, time statistics, constrained correction, thresholds and rejection of mismatched anchors.
+- [Plan 18 raw data](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT_E-H-O-EHO_s7001-7016.jsonl) and [Plan 18a raw data](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q-LTfixO_i10_s7001-7016.jsonl) use the trajectory fields in §16. The header carries grid, seeds, arms, RNG offset and lags. Per arm, `structure` contains maximum norm and angle errors, fractions of squared correction length summed over time in embedding, hidden and output order, and four temporal arrays. Each array holds mean absolute off-diagonal cosine, mean absolute difference from Q's corresponding cosines, then mean signed cosines at lags 1, 10, 50 and 100. Only the nonzero visits 202–400 enter those arrays. Regenerate the training runs for full vectors.
+- [Combined CSV](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT-LTfixOi10_E-H-O-EHO_s7001-7016.csv) contains one row per seed, method and threshold. It keeps the invalid initial LT match, flagged by `valid=0`. The follow-up LT is labeled `LTfix`. Accuracy is a fraction. Positive `q_saved` is a saving by Q on common hits, `q_win` includes retention and the final margin, and blank recovery flags mean the conventional/Q pair was ineligible. [Chart](../results/structure/v1_add97f20_a25_m9_u201-400_t4000_valhalf_C-Q_GF-GT-LF-LT-LTfixOi10_E-H-O-EHO_s7001-7016.png) shows all primary hits and misses for the valid methods.

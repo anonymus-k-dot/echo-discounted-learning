@@ -28,8 +28,16 @@ def project(g, d):
     return p, d-p, beta
 
 
+def apply_velocity(model, saved, velocity, chosen, lr, rho):
+    pieces = chosen.split([v.numel() for v in velocity])
+    for w, w0, v, segment in zip(model.parameters(), saved, velocity, pieces, strict=True):
+        v.copy_(segment.view_as(v))
+        w.copy_(w0).mul_(rho).add_(v, alpha=-lr)
+
+
 @torch.no_grad()
-def ablate(model, velocity, fork, scratch, plain_step, echo_step, arm, lr, rho):
+def ablate(model, velocity, fork, scratch, plain_step, echo_step, arm, lr, rho,
+           record=None, transform=None):
     assert arm in ARMS[2:]
     # The plain fork and B1 candidate see exactly the same pre-update state.
     params = list(model.parameters())
@@ -44,18 +52,20 @@ def ablate(model, velocity, fork, scratch, plain_step, echo_step, arm, lr, rho):
     d = flat(velocity)-base
     p, q, beta = project(g, d)
     # Replace the proposed velocity and step, retaining the proposal history.
-    chosen = base + (p if arm == "parallel" else q)
-    pieces = chosen.split([v.numel() for v in velocity])
-    for w, w0, v, segment in zip(params, saved, velocity, pieces, strict=True):
-        v.copy_(segment.view_as(v))
-        w.copy_(w0).mul_(rho).add_(v, alpha=-lr)
+    correction = p if arm == "parallel" else q
+    if transform is not None:
+        correction = transform(g, correction)
+    chosen = base + correction
+    apply_velocity(model, saved, velocity, chosen, lr, rho)
+    if record is not None:
+        record(g, q)
     # Normalize by ||g|| ||d||, which remains well-conditioned when Q is small.
     orth = g.dot(q).abs()/(g.norm()*d.norm()).clamp_min(1e-30)
     return torch.stack((beta, orth, d.norm()))
 
 
 @torch.no_grad()
-def run(name, seed, raw):
+def run(name, seed, raw, arms=ARMS, intervention=ablate, extra_echo=(), tail=None):
     n, start, stop, every, limit, threshold = GRID[name]
     delay = 100 if n else 200
     if n:
@@ -111,10 +121,11 @@ def run(name, seed, raw):
         model = copy.deepcopy(initial)
         v = [w.clone() for w in initial_v]
         echo = None
-        if arm != "control":
+        if arm in ("B1", "parallel", "perpendicular") or arm in extra_echo:
             echo = (image.Block(model, x, lr) if n else
                     Factored(model, x, y, dict(zip(NAMES, v, strict=True)), "B1"))
-        if arm in ARMS[2:]:
+        custom = arm not in ("control", "B1")
+        if custom:
             fork = copy.deepcopy(initial)
             scratch = [torch.empty_like(w) for w in v]
         curve = prefix.copy()
@@ -122,11 +133,17 @@ def run(name, seed, raw):
         hit, delayed, streak = early_hit, early_test, early_streak
         failure = None
         for t in range(start+every, limit+1, every):
-            for u in range(t-every+1, t+1):
-                if u <= stop and arm in ARMS[2:]:
-                    projections.append(ablate(
+            steps = range(t-every+1, t+1)
+            if tail is not None and t > stop:
+                tail(model, v, step, steps)
+                steps = ()
+            for u in steps:
+                if u <= stop and custom:
+                    diagnostic = intervention(
                         model, v, fork, scratch, lambda m, b: step(m, b, u),
-                        lambda: step(model, v, u, echo), arm, lr, rho))
+                        lambda: step(model, v, u, echo), arm, lr, rho)
+                    if diagnostic is not None:
+                        projections.append(diagnostic)
                 else:
                     step(model, v, u, echo if u <= stop else None)
             row = read(model, t)
@@ -152,9 +169,9 @@ def run(name, seed, raw):
         return dict(curve=curve, hit=hit, delayed=delayed, final=test(model) if not failure else None,
                     failure=failure, diag=diag)
 
-    arms = {arm: train(arm) for arm in ARMS}
+    results = {arm: train(arm) for arm in arms}
     return dict(name=name, seed=seed, ntrain=len(y), nscore=len(ys), ntest=len(yt),
-                delay=delay, arms=arms)
+                delay=delay, arms=results)
 
 
 def main():

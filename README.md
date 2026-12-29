@@ -16,6 +16,8 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 - **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
   - [Validation gradient probes](docs/12_alignment.md) found that ordinary training gradients strongly opposed generalization during the modular addition window. EDL reduced that conflict on eight fresh seeds. On MNIST, gradients already aligned with validation on average and EDL slightly weakened their direction despite small immediate loss gains.
   - [Component ablations](docs/13_components.md) found that keeping just the perpendicular correction reached and retained 99% on all 16 modular seeds. Parallel-only training collapsed. Neither isolated component reliably recovered B1's smaller learning gain on early 10k MNIST. The ablations measure learning, with extra work to obtain both gradients.
+  - [Direction controls](docs/14_directions.md) found that perpendicular-only EDL beat conventional training, random perpendicular corrections of the same length and gradients scaled to the same total length on all 16 fresh addition seeds. It saved a median 52.36% of updates against random corrections and 51.06% against scaled gradients on common hits. None of four MNIST settings showed a consistent advantage.
+  - [Layer direction and temporal structure](docs/15_structure.md) found that random remapping failed to reproduce the modular gain even after matching each layer's correction length and temporal correlations in a follow-up. Scrambling the hidden layer caused the largest delay and disrupted training. It also changed the largest share of the correction.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
@@ -48,6 +50,8 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/11_echo_compare.md](docs/11_echo_compare.md) | Full versus one-block MNIST training, including gradient comparisons at identical weights. |
 | [docs/12_alignment.md](docs/12_alignment.md) | Echo corrections and independent validation gradients on modular addition and MNIST, with one-step and delayed outcomes. |
 | [docs/13_components.md](docs/13_components.md) | Four matched training rules, perpendicular and parallel ablations, and an independent modular replication. |
+| [docs/14_directions.md](docs/14_directions.md) | Five training rules with per-update magnitude controls on modular addition and MNIST. |
+| [docs/15_structure.md](docs/15_structure.md) | Layer and temporal controls, selective direction changes and a corrected temporal match. |
 
 ## Code
 

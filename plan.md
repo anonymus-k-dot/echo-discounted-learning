@@ -15,12 +15,12 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2026-12-28)
+## Current status (as of 2026-12-29)
 
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-28. [Component ablation](docs/13_components.md). Perpendicular-only recovered the modular gain in replication. Signed parallel-only scaling collapsed on addition. Neither isolated component consistently recovered the early 10k MNIST gain. |
+| **Last experimental work** | 2026-12-29. [Layer direction and temporal structure](docs/15_structure.md). Matching layer lengths and temporal cosines failed to recover the modular advantage. Hidden-layer scrambling caused the largest delay. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Incomplete. Results are mostly negative or have one seed only (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -282,11 +282,47 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 17 — Experiment 9, does the direction matter? (2026-12-29)
+
+- Primary panel is modular addition on fresh seeds 6001–6016. Secondary panels use seeds 6001–6008 on each of the four MNIST conditions. Keep Experiment 8 splits, horizons, schedules, matched prefixes including momentum, scoring thresholds, three-check hits, delayed scoring and test retention and fixed final tests. Use deterministic CUDA. No tuning or validation feedback.
+- Compare conventional, B1, perpendicular-only (Q), random perpendicular (R) and magnitude-matched conventional (M). Record two global pre-momentum norms per active update from Q on each seed. R adds an independent isotropic Gaussian projected off its own gradient and rescaled to that step's Q correction norm. M rescales its own gradient by a nonnegative factor to match the total Q gradient norm. Replay the two scalar sequences only, with no echo computation on R or M. Audit norms, orthogonality and zero-history visits. Do not match momentum or decay displacements.
+- A directional win requires Q to hit earlier than **each** of conventional, R and M on the same seed, retain the target on both delayed splits and finish within 0.5 percentage points or better of each on final test. Count a finite miss as slower than a hit, never impute a time. Ties and numerical failures cannot win. Require at least 12/16 joint wins on addition for evidence of a useful direction. Report the same 75% bar descriptively per image setting, without pooling. Show B1 as a reference, pairwise comparisons, common-hit savings, retention, failures, and all-seed scoring accuracy at update 1,000 on addition. Check 90% and 95% scoring milestones secondarily with delayed scoring retention and the same final test margin. These controls test learning, not wall time or exclusive causation.
+
+---
+
+### Plan 17 outcome (2026-12-29)
+
+- All 240 trajectories completed. Perpendicular-only EDL passed on 16/16 addition seeds at 99% and both secondary milestones. On common 99% hits it saved a median 1,350 updates against random perpendicular corrections and 1,200 against matched conventional gradients. The four MNIST settings gave 3, 0, 3 and 1 joint wins out of eight in 1k early, 1k direct, 10k early and 10k direct order. None passed. [Report](docs/14_directions.md) · [Evidence](results/directions/) · [Replay](docs/04_code_and_results_guide.md#17-plan-17-direction-controls).
+
+---
+
+### Plan 18 — Experiment 10, layer direction and temporal consistency (2026-12-29)
+
+- Study the modular addition effect from Experiment 9 on fresh seeds 7001–7016. Keep its model, split, training schedule, shared prefix, intervention at 201–400, three consecutive 99% scoring checks, delayed scoring and test at +200, and final test at 4,000. Use conventional training and perpendicular-only EDL (Q) as anchors. No retuning. Verify any CUDA graph optimization of the common tail against eager execution.
+- Cross global versus within-layer signed coordinate permutations of the paired Q stream with fresh versus fixed permutation and signs over time. Project off the receiving gradient and restore the source length at the corresponding global or layer level. Fixed maps preserve the entire matrix of temporal cosines before projection. Require mean absolute off-diagonal error below 0.01 after projection and mean absolute cosine below 0.02 for fresh maps, globally and in each explicitly matched layer. Require relative norm and absolute orthogonality errors below 0.0001. Withhold interpretation of any failed match.
+- Also replace the within-layer residual of Q by a fresh isotropic perpendicular vector of equal length in the embedding, hidden, output or all three groups. Keep each group's signed projection on its ordinary gradient, use each trajectory's own Q proposals and history, and leave unselected groups intact. Audit layer lengths, signed projections and global orthogonality. These interventions distinguish the role of vector orientation from layerwise gradient scaling.
+- For each intervention, count Q wins as in Experiment 9 (earlier, retained, final test within 0.5 pp or better, finite misses slower, ties and failures cannot win). Require 12/16 to call a consistent loss from the intervention. Separately require at least 12 paired conventional and Q hits with Q earlier and retained. To reproduce the gain, an arm must save at least 80% of Q's update saving, retain both delayed targets and stay within 0.5 pp or better of Q on final test on at least 75% of those eligible pairs. Otherwise distinguish loss from inconclusiveness. Report matched time and layer contrasts including ties and misses, update 1,000 accuracy, and secondary 90% and 95% checks with scoring retention only. This tests sufficiency of temporal correlations under random remapping, not necessity of all forms of temporal structure.
+
+---
+
+### Plan 18a — repair the combined temporal control (2026-12-29)
+
+- The first two Plan 18 records showed output-layer temporal errors above 0.019 for the fixed within-layer map (LT). Keep all original data and exclude LT from mechanism decisions when it misses 0.01. Do not relax the threshold. Add a supplementary paired control on all 16 seeds. Reuse the same fixed signed permutations, then correct the output vector against past applied directions to reduce pairwise cosine error, projecting and renormalizing after every adjustment. The other layers keep their original maps. Use development seed 0 for geometry checks only before fixing the implementation. No scoring or test feedback.
+- Use the same protocol, numerical bounds and decision rules as Plan 18. Verify exact Q replay and report the supplementary control separately. This is a post-hoc check on the same seeds, not an independent replication.
+
+---
+
+### Plans 18–18a outcomes (2026-12-29)
+
+- Completed 160 main and 48 follow-up trajectories. The 32 duplicate anchors agreed exactly. Initial LT missed the output tolerance on every seed. Its corrected follow-up passed all matching checks, yet reproduced the required gain on 0/13 eligible pairs. Scrambling only the hidden residual cost a median 1,725 updates on common hits and hurt training accuracy. Embedding and output delays were 300 and 150 updates. Only output scrambling recovered the 99% gain, on 10/13 eligible pairs. [Report](docs/15_structure.md) · [Evidence](results/structure/) · [Replay](docs/04_code_and_results_guide.md#18-plan-18-layer-direction-and-temporal-structure).
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 
-**Next for the mechanism.** Compare perpendicular-only EDL to norm-matched random orthogonal perturbations and a gradient norm control on fresh seeds. The [component result](docs/13_components.md) establishes sufficiency for this modular setup. It leaves direction specificity and the time and work cost of a two-gradient implementation open.
+**Next for the mechanism.** Match the perturbation size across layers before ranking their importance. Rotate each layer's perpendicular residual by a controlled amount, preserving its length and gradient projection. Compare training retention during the window and later generalization on fresh seeds. [Experiment 10](docs/15_structure.md) also leaves open whether persistence helps the true direction and what the two-gradient implementation costs.
 
 1. **Verify the untied MLP comparison.** A local untracked α = 0.25 output now exists. Preserve it. Match initial tensors across E3 and E5 before interpreting any difference. A separate replay can use a fresh tag.
    ```bash

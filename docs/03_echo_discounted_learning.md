@@ -254,6 +254,14 @@ Across eight fresh seeds, the ordinary gradient during the modular addition inte
 
 The perpendicular component alone reproduced B1's modular addition benefit in the eight-seed replication. The first panel had only five qualifying pairs and missed the required six. Perpendicular-only retained 99% on all 16 seeds, while the signed parallel scaling alone never reached 90%. This distinguishes the trajectory effect from the immediate alignment benefit in §8.15. On early 10k MNIST, parallel-only and perpendicular-only recovered the smaller B1 gain on four and three of six eligible pairs respectively. Neither met the five-pair criterion. The ablations use both gradients and do not establish a computational saving. [Experiment 8](13_components.md) · [Results](../results/components/).
 
+### 8.17 Direction controls (2026-12-29)
+
+Perpendicular-only EDL reached and retained 99% on all 16 fresh modular addition seeds. It beat conventional training, a random perpendicular correction of the same length and an ordinary gradient scaled to the same total length on every seed. Median paired savings on common hits were 1,525, 1,350 and 1,200 updates respectively. The perpendicular arm was earlier than one-block EDL on 12 seeds, tied on two and later on two. None of four MNIST settings passed the six-of-eight rule. These global, pre-momentum comparisons support a useful direction on modular addition. Layer allocation, temporal persistence and the cost of forming both proposals remain open. [Experiment 9](14_directions.md) · [Results](../results/directions/).
+
+### 8.18 Layer direction and temporal structure (2026-12-29)
+
+Perpendicular-only EDL reached and retained 99% on 16/16 fresh addition seeds in a median 1,275 updates. The initial within-layer fixed remapping failed its temporal tolerance. A follow-up corrected the output correlations and passed all geometry checks, yet recovered the gain on 0/13 eligible pairs. Scrambling only the hidden residual cost a median 1,725 updates among common hits, compared with 300 for embedding and 150 for output. The hidden intervention changed more of the correction and also hurt training accuracy. Temporal consistency under random remapping was insufficient, and its necessity for the actual EDL direction remains open. [Experiment 10](15_structure.md) · [Results](../results/structure/).
+
 ---
 
 ## 9. Corrections and previously unreported results (added 2026-11-28)
