@@ -15,12 +15,12 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2026-12-29)
+## Current status (as of 2026-12-30)
 
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-29. [Adaptive echo limits](docs/19_limits.md). Local limits changed correction allocation. The matched global discount was equally stable on the tested seeds. All three methods retained 99% on only one of four fresh seeds. |
+| **Last experimental work** | 2026-12-30. [Gradient forecasts](docs/20_forecast.md). Gradient geometry distinguished broad settings but failed both predictive criteria. The simpler setting lookup performed better. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -424,7 +424,36 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 23 — Experiment 15, can training gradient geometry predict an EDL gain? (2026-12-30)
+
+- Forecast one-block EDL (B1) before any echoes from 512 uniformly sampled training examples at the ordinary SGD fork. Compute their cross-entropy gradient Gram matrix including embeddings and biases. Use six scale-free features only for the primary predictor: aggregate coherence (log squared sum norm over sum of squared norms), mean off-diagonal cosine, fraction of negative cosines, mean negative cosine magnitude including zeros, normalized cosine effective rank and normalized participation of squared gradient norms. Verify against dense autograd. Neither validation nor test data, later training or echo outcomes enter these features.
+- Calibrate on seeds 8401–8404, addition and multiplication modulo 97 at 20%, 30%, 40% and 50% training, plus MNIST 1k and 10k early and direct. Evaluate on seeds 8501–8508, replacing both operations with subtraction and sum of squares. MNIST settings repeat with fresh initialization, sampling and shuffling. These are overlapping datasets, not independent tasks. Save all 96 forecasts before training evaluation branches. Verify recomputed features at the fork. No tuning after evaluation.
+- Compare with domain alone and a basic predictor using domain, training size, start step, training accuracy, log training loss and log gradient RMS. Also report basic plus geometry. Fit the same calibration-standardized, class-balanced least-squares ridge classifier (mean weighted error plus 0.1 times squared coefficients, unpenalized intercept, ±1 labels, predict benefit strictly above zero). No learned decision threshold.
+- Pair B1 and its no-echo control with identical weights, momentum, loss switches and batches. Use Experiment 11's modular B1 and LS400 schedules (updates 201–400, check every 50 through 6,000, delay 200, 99%) and Experiment 5's MNIST windows (41–160 and 201–400, check every 20 through 900, delay 100, 89% or 96%). A hit requires three consecutive qualifying validation checks. A benefit requires a B1 hit retained on delayed validation at least 20% earlier in total updates than control, or a retained B1 hit against a finite deadline miss. Score delayed test retention separately on evaluation only. No imputed times. Report ties, pre-fork hits and failures. This predicts learning speed, not clock time or FLOPs.
+- For useful transfer require geometry-only balanced accuracy ≥0.70 and AUROC ≥0.75 on both the whole evaluation and unseen operations, and pooled balanced accuracy at least 0.05 above both baselines. For individual seed prediction require within-setting AUROC ≥0.65 and one-sided p ≤0.05 over all 8! common seed permutations. Average concordance across discordant pairs within identical settings, awarding half credit for ties. Report settings without label variation, domain breakdown, seed sensitivity and test retention. Mark undefined metrics inconclusive. Keep the two claims separate.
+
+---
+
+### Plan 23a — setting-only comparison before forecasting (2026-12-30)
+
+- Calibration outcomes vary with the training fraction. Add a transparent comparator before forecasting any evaluation outcomes. Use the calibration benefit rate at the same modular training fraction (pool the two calibration operations) or the same MNIST size and window. Predict benefit above 50%. Save these scores alongside the planned models. Compare descriptively and keep the original gates unchanged. Within-setting scores from this comparator must tie by construction.
+
+### Plan 23b — does the within-setting reversal replicate? (2026-12-30)
+
+- After observing only 10/46 correctly ordered within-setting comparisons, test the reverse ranking on untouched seeds 8601–8608 in the four settings that had both outcomes (subtraction 40% and 50%, sum of squares 30%, MNIST 1k early). This is a post-hoc hypothesis with a new prospective check. Save all 32 scores before evaluation. Keep the calibration model, features, paired protocol and labels fixed. Test only ranking within each setting, with lower original scores predicting a benefit.
+- Use the same pair-weighted concordance and exact common seed permutation test. Require reverse AUROC ≥0.65, one-sided p ≤0.05 and variation in at least two settings for replication. Do not refit, change primary decisions or pool seeds with the original analysis.
+
+**Outcomes for Plans 23–23b (2026-12-30).** [Experiment 15](docs/20_forecast.md) · [Data and predictions](results/forecast/) · [Reproduction](docs/04_code_and_results_guide.md#23-plan-23-gradient-forecasts).
+
+- **23.** Calibrated on 48 pairs and saved 96 forecasts before evaluation. Geometry scored 81.4% balanced accuracy and 0.900 AUROC overall, 64.4% and 0.772 on held-out operations. It missed the transfer requirement and the required margin over domain (79.9%) and basic training information (79.2%). All 46 B1 benefits retained the target on delayed test. Geometry ranked only 10/46 within-setting comparisons correctly (one-sided p = 0.988).
+- **23a.** The setting lookup scored 91.7% balanced accuracy and 0.935 AUROC overall, with 88/96 correct.
+- **23b.** On 32 fresh pairs in four previously mixed settings, two settings varied. The reversed ranking scored 12/30 (AUROC 0.400, p = 0.780). No replication.
+
+---
+
 ## Open work, in priority order
+
+**Next for prediction.** Test whether changes in training gradients over multiple ordinary checkpoints predict continuous paired update savings within a setting. Use the [Experiment 15](docs/20_forecast.md) setting lookup as a benchmark and reserve fresh seeds.
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
 

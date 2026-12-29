@@ -19,6 +19,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - [Component ablations](docs/13_components.md) found that keeping just the perpendicular correction reached and retained 99% on all 16 modular seeds. Parallel-only training collapsed. Neither isolated component reliably recovered B1's smaller learning gain on early 10k MNIST. The ablations measure learning, with extra work to obtain both gradients.
   - [Direction controls](docs/14_directions.md) found that perpendicular-only EDL beat conventional training, random perpendicular corrections of the same length and gradients scaled to the same total length on all 16 fresh addition seeds. It saved a median 52.36% of updates against random corrections and 51.06% against scaled gradients on common hits. None of four MNIST settings showed a consistent advantage.
   - [Layer direction and temporal structure](docs/15_structure.md) found that random remapping failed to reproduce the modular gain even after matching each layer's correction length and temporal correlations in a follow-up. Scrambling the hidden layer caused the largest delay and disrupted training. It also changed the largest share of the correction.
+  - [Prospective gradient forecasts](docs/20_forecast.md) identified a 20% update advantage with 81.4% balanced accuracy across 96 comparisons. A lookup based on training fraction or MNIST size and window reached 91.7%. Gradient geometry did not reliably distinguish seeds within the same setting.
 - **Where it does not help.**
   - It needs an optimizer that is linear in the gradient (it diverges with Adam).
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
@@ -59,6 +60,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/17_transformer.md](docs/17_transformer.md) | Transformer transfer, discount stability, paired AdamW and frozen controls, time and memory. |
 | [docs/18_instability.md](docs/18_instability.md) | Transformer layer ablations, weight swaps and delayed numerical failures. |
 | [docs/19_limits.md](docs/19_limits.md) | Adaptive layer limits versus a global discount matched on every update. |
+| [docs/20_forecast.md](docs/20_forecast.md) | Training-only gradient forecasts of B1 gains, simpler baselines and a fresh ranking check. |
 
 ## Code
 

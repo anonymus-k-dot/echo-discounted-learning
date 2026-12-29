@@ -280,6 +280,10 @@ At α = 0.25, the feed-forward output had the largest direct correction relative
 
 On the same transformer, limiting direct corrections to 0.001% of each site's output reduced FC2's median share of squared correction from 80.49% under the matched global discount to 10.87%. The total correction matched within 0.01% on every update. Both methods kept perfect training accuracy on all four fresh seeds through the window at this limit and at three times the limit. Only seed 8304 reached and retained 99%, at 13,500 updates for matched global, 13,600 for local limits and 13,700 for frozen. Neither a stability advantage nor a consistent learning advantage emerged. [Experiment 14](19_limits.md) · [Results](../results/limits/).
 
+### 8.23 Gradient forecasts (2026-12-30)
+
+Before enabling B1, six features of ordinary per-example training gradients predicted a retained 20% update saving or a win against a deadline miss with 81.4% balanced accuracy across 96 evaluation pairs. A setting-only lookup scored 91.7%. On the two operations held out of calibration, geometry scored 64.4%, below the 70% criterion. Within identical settings, geometry ordered only 10/46 discordant seed pairs correctly. Reversing the ranking on fresh seeds also failed (12/30). The training snapshot separated broad settings but did not reliably predict which seed would benefit. [Experiment 15](20_forecast.md) · [Results](../results/forecast/).
+
 ---
 
 ## 9. Corrections and previously unreported results (added 2026-11-28)

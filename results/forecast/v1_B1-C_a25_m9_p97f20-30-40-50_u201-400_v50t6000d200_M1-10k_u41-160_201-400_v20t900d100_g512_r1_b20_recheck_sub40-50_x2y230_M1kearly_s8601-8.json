@@ -1,0 +1,13 @@
+{
+  "pairs": 30,
+  "auc": 0.4,
+  "p": 0.7803571428571429,
+  "varying": 2,
+  "benefits": [
+    5,
+    0,
+    5,
+    0
+  ],
+  "replicated": false
+}

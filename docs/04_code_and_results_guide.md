@@ -25,6 +25,7 @@ Contents:
 20. [Plan 20 transformer transfer](#20-plan-20-transformer-transfer)
 21. [Plan 21 transformer instability](#21-plan-21-transformer-instability)
 22. [Plan 22 adaptive echo limits](#22-plan-22-adaptive-echo-limits)
+23. [Plan 23 gradient forecasts](#23-plan-23-gradient-forecasts)
 
 ---
 
@@ -597,3 +598,37 @@ python -B experiments/analyze_limits.py --tag replay1 --reference --csv --plot
 - [analyze_limits.py](../experiments/analyze_limits.py) audits pairing, cap calculations, scalar equality, aggregate matching, stopping and retention. The [run CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_runs.csv) gives validation milestones and paired savings in updates. The [matching CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_match.csv) includes the development screen, stability and maximum relative mismatch before and after floating-point subtraction. A prefix ends when no further target exists. The [site CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_sites.csv) reports per-seed medians over noninitial steps, the number of local discounts below 0.25 and each site's share of total squared correction. The [chart](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4.png) combines site measurements with validation trajectories. CSV accuracies, ratios, shares and errors are fractions. Blank entries denote unavailable or inapplicable values.
 - [test_limits.py](../experiments/test_limits.py) checks detached scaling, zero and impossible targets, unchanged fixed-discount updates, matched gradient and logit agreement with explicitly discounted per-example networks, uniformity and prefix classification.
 - [limit_reference.py](../experiments/limit_reference.py) saves the [separate seed-8004 replay](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_v100_t30000_d500_reference_s8004.json) and compares its frozen trajectory with the archived Experiment 12 run. Omit this command and the analyzer's `--reference` option to reproduce just the primary study. The reference is excluded from every CSV and plot.
+
+---
+
+## 23. Plan 23 gradient forecasts
+
+[Experiment 15](20_forecast.md) and [§8.23](03_echo_discounted_learning.md#823-gradient-forecasts-2026-12-30) use these files. Check the saved forecasts and scores from the repository root with PyTorch and NumPy on CPU.
+
+```powershell
+python -B experiments/test_forecast.py -v
+python -B experiments/analyze_forecast.py
+```
+
+For CUDA reproduction use the four raw MNIST files in the README and a shared unused alphanumeric tag. Each command creates new files with the tag before the extension. Keep the order to record every forecast before measuring any evaluation outcome. Leaving out `--stage` runs all three stages consecutively. Matplotlib is required for export.
+
+```powershell
+python -B experiments/predict_benefit.py --stage calibrate --tag replay1
+python -B experiments/predict_benefit.py --stage forecast --tag replay1
+python -B experiments/predict_benefit.py --stage evaluate --tag replay1
+python -B experiments/analyze_forecast.py --tag replay1 --export
+```
+
+- [gradient_forecast.py](../experiments/gradient_forecast.py) computes the ordinary training gradient Gram matrix, summarizes it, standardizes predictors on calibration rows and fits a class-balanced ridge classifier. The geometry predictor uses only the six scale-free features. The random training subset uses the case seed plus 150,000.
+- [predict_benefit.py](../experiments/predict_benefit.py) reuses the [modular](../experiments/operation_replication.py) and [image](../experiments/image_b1.py) updates and pairs branches at the start of the echo window. The [calibration file](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_add-mul_s8401-4.jsonl) contains training features, validation counts and labels. The [prediction file](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_sub-x2y2_s8501-8_predictions.jsonl) stores calibration means, scales and coefficients in the header and the scores in each forecast. The [outcome file](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_sub-x2y2_s8501-8_outcomes.jsonl) includes validation counts starting at the first scheduled check, first sustained hit, delayed validation retention and test correct count when available. Case size is the training percentage for arithmetic or number of images for MNIST.
+- [analyze_forecast.py](../experiments/analyze_forecast.py) checks the grid, chronology, reproduced predictors, identical features at the fork, validation streaks, delayed scores and labels. The [CSV](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_sub-x2y2_s8501-8.csv) has one row per evaluation pair. Positive scores predict a benefit. `saved` is the fraction of control updates saved on common hits. `confirmed` adds the B1 delayed test requirement. Empty cells indicate no measurement. The [metrics JSON](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_sub-x2y2_s8501-8.json) contains confusion counts, balanced accuracy and ranking statistics, the within-setting permutation results and sensitivity checks. The [chart](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_sub-x2y2_s8501-8.png) shows scores against observed labels.
+- [test_forecast.py](../experiments/test_forecast.py) compares both Gram implementations to dense autograd and checks invariance, fit, split isolation, forecast-only execution, decision thresholds, ties and blocked permutations.
+
+Plan 23b tests the reverse ranking separately on four settings with fresh seeds. Reuse the original tag and run these commands after the primary study. For a CPU audit of the saved follow-up, use `python -B experiments/analyze_forecast.py --recheck`.
+
+```powershell
+python -B experiments/predict_benefit.py --recheck --tag replay1
+python -B experiments/analyze_forecast.py --recheck --tag replay1 --export
+```
+
+The [follow-up predictions](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8_predictions.jsonl), [outcomes](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8_outcomes.jsonl) and [CSV](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8.csv) retain the original sign. The [separate permutation result](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8.json) tests lower scores as evidence for a benefit. No fitting occurs on follow-up outcomes.

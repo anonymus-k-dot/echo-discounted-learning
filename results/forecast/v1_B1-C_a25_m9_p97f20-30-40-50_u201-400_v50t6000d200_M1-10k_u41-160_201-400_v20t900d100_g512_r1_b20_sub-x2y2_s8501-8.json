@@ -1,0 +1,520 @@
+{
+  "pooled": {
+    "geometry": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 50,
+      "tp": 39,
+      "fp": 11,
+      "tn": 39,
+      "fn": 7,
+      "balanced": 0.8139130434782609,
+      "auc": 0.9
+    },
+    "domain": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 64,
+      "tp": 45,
+      "fp": 19,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.7991304347826087,
+      "auc": 0.7991304347826087
+    },
+    "basic": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 37,
+      "fp": 11,
+      "tn": 39,
+      "fn": 9,
+      "balanced": 0.7921739130434783,
+      "auc": 0.9034782608695652
+    },
+    "combined": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 47,
+      "tp": 37,
+      "fp": 10,
+      "tn": 40,
+      "fn": 9,
+      "balanced": 0.8021739130434783,
+      "auc": 0.9021739130434783
+    },
+    "setting": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 43,
+      "fp": 5,
+      "tn": 45,
+      "fn": 3,
+      "balanced": 0.9173913043478261,
+      "auc": 0.9347826086956522
+    }
+  },
+  "operations": {
+    "geometry": {
+      "n": 64,
+      "positives": 45,
+      "predicted": 50,
+      "tp": 39,
+      "fp": 11,
+      "tn": 8,
+      "fn": 6,
+      "balanced": 0.643859649122807,
+      "auc": 0.7719298245614035
+    },
+    "domain": {
+      "n": 64,
+      "positives": 45,
+      "predicted": 64,
+      "tp": 45,
+      "fp": 19,
+      "tn": 0,
+      "fn": 0,
+      "balanced": 0.5,
+      "auc": 0.5
+    },
+    "basic": {
+      "n": 64,
+      "positives": 45,
+      "predicted": 48,
+      "tp": 37,
+      "fp": 11,
+      "tn": 8,
+      "fn": 8,
+      "balanced": 0.6216374269005848,
+      "auc": 0.7859649122807018
+    },
+    "combined": {
+      "n": 64,
+      "positives": 45,
+      "predicted": 47,
+      "tp": 37,
+      "fp": 10,
+      "tn": 9,
+      "fn": 8,
+      "balanced": 0.647953216374269,
+      "auc": 0.7812865497076024
+    },
+    "setting": {
+      "n": 64,
+      "positives": 45,
+      "predicted": 48,
+      "tp": 43,
+      "fp": 5,
+      "tn": 14,
+      "fn": 2,
+      "balanced": 0.8461988304093567,
+      "auc": 0.8649122807017544
+    }
+  },
+  "sub": {
+    "geometry": {
+      "n": 32,
+      "positives": 23,
+      "predicted": 32,
+      "tp": 23,
+      "fp": 9,
+      "tn": 0,
+      "fn": 0,
+      "balanced": 0.5,
+      "auc": 0.8743961352657005
+    },
+    "domain": {
+      "n": 32,
+      "positives": 23,
+      "predicted": 32,
+      "tp": 23,
+      "fp": 9,
+      "tn": 0,
+      "fn": 0,
+      "balanced": 0.5,
+      "auc": 0.5
+    },
+    "basic": {
+      "n": 32,
+      "positives": 23,
+      "predicted": 32,
+      "tp": 23,
+      "fp": 9,
+      "tn": 0,
+      "fn": 0,
+      "balanced": 0.5,
+      "auc": 0.8115942028985508
+    },
+    "combined": {
+      "n": 32,
+      "positives": 23,
+      "predicted": 31,
+      "tp": 23,
+      "fp": 8,
+      "tn": 1,
+      "fn": 0,
+      "balanced": 0.5555555555555556,
+      "auc": 0.7971014492753623
+    },
+    "setting": {
+      "n": 32,
+      "positives": 23,
+      "predicted": 24,
+      "tp": 21,
+      "fp": 3,
+      "tn": 6,
+      "fn": 2,
+      "balanced": 0.7898550724637681,
+      "auc": 0.9057971014492754
+    }
+  },
+  "x2y2": {
+    "geometry": {
+      "n": 32,
+      "positives": 22,
+      "predicted": 18,
+      "tp": 16,
+      "fp": 2,
+      "tn": 8,
+      "fn": 6,
+      "balanced": 0.7636363636363637,
+      "auc": 0.8772727272727273
+    },
+    "domain": {
+      "n": 32,
+      "positives": 22,
+      "predicted": 32,
+      "tp": 22,
+      "fp": 10,
+      "tn": 0,
+      "fn": 0,
+      "balanced": 0.5,
+      "auc": 0.5
+    },
+    "basic": {
+      "n": 32,
+      "positives": 22,
+      "predicted": 16,
+      "tp": 14,
+      "fp": 2,
+      "tn": 8,
+      "fn": 8,
+      "balanced": 0.7181818181818183,
+      "auc": 0.8818181818181818
+    },
+    "combined": {
+      "n": 32,
+      "positives": 22,
+      "predicted": 16,
+      "tp": 14,
+      "fp": 2,
+      "tn": 8,
+      "fn": 8,
+      "balanced": 0.7181818181818183,
+      "auc": 0.8818181818181818
+    },
+    "setting": {
+      "n": 32,
+      "positives": 22,
+      "predicted": 24,
+      "tp": 22,
+      "fp": 2,
+      "tn": 8,
+      "fn": 0,
+      "balanced": 0.9,
+      "auc": 0.8272727272727273
+    }
+  },
+  "mnist": {
+    "geometry": {
+      "n": 32,
+      "positives": 1,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.5,
+      "auc": 0.4838709677419355
+    },
+    "domain": {
+      "n": 32,
+      "positives": 1,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.5,
+      "auc": 0.5
+    },
+    "basic": {
+      "n": 32,
+      "positives": 1,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.5,
+      "auc": 0.3548387096774194
+    },
+    "combined": {
+      "n": 32,
+      "positives": 1,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.5,
+      "auc": 0.3870967741935484
+    },
+    "setting": {
+      "n": 32,
+      "positives": 1,
+      "predicted": 0,
+      "tp": 0,
+      "fp": 0,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.5,
+      "auc": 0.5
+    }
+  },
+  "after_fork": {
+    "geometry": {
+      "n": 93,
+      "positives": 46,
+      "predicted": 50,
+      "tp": 39,
+      "fp": 11,
+      "tn": 36,
+      "fn": 7,
+      "balanced": 0.8068917668825162,
+      "auc": 0.8945420906567992
+    },
+    "domain": {
+      "n": 93,
+      "positives": 46,
+      "predicted": 64,
+      "tp": 45,
+      "fp": 19,
+      "tn": 28,
+      "fn": 1,
+      "balanced": 0.7870027752081405,
+      "auc": 0.7870027752081407
+    },
+    "basic": {
+      "n": 93,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 37,
+      "fp": 11,
+      "tn": 36,
+      "fn": 9,
+      "balanced": 0.7851526364477336,
+      "auc": 0.8987049028677151
+    },
+    "combined": {
+      "n": 93,
+      "positives": 46,
+      "predicted": 47,
+      "tp": 37,
+      "fp": 10,
+      "tn": 37,
+      "fn": 9,
+      "balanced": 0.795790934320074,
+      "auc": 0.8973172987974098
+    },
+    "setting": {
+      "n": 93,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 43,
+      "fp": 5,
+      "tn": 42,
+      "fn": 3,
+      "balanced": 0.9141998149861239,
+      "auc": 0.931313598519889
+    }
+  },
+  "test_confirmed": {
+    "geometry": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 50,
+      "tp": 39,
+      "fp": 11,
+      "tn": 39,
+      "fn": 7,
+      "balanced": 0.8139130434782609,
+      "auc": 0.9
+    },
+    "domain": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 64,
+      "tp": 45,
+      "fp": 19,
+      "tn": 31,
+      "fn": 1,
+      "balanced": 0.7991304347826087,
+      "auc": 0.7991304347826087
+    },
+    "basic": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 37,
+      "fp": 11,
+      "tn": 39,
+      "fn": 9,
+      "balanced": 0.7921739130434783,
+      "auc": 0.9034782608695652
+    },
+    "combined": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 47,
+      "tp": 37,
+      "fp": 10,
+      "tn": 40,
+      "fn": 9,
+      "balanced": 0.8021739130434783,
+      "auc": 0.9021739130434783
+    },
+    "setting": {
+      "n": 96,
+      "positives": 46,
+      "predicted": 48,
+      "tp": 43,
+      "fp": 5,
+      "tn": 45,
+      "fn": 3,
+      "balanced": 0.9173913043478261,
+      "auc": 0.9347826086956522
+    }
+  },
+  "within": {
+    "geometry": {
+      "pairs": 46,
+      "auc": 0.21739130434782608,
+      "p": 0.9883928571428572
+    },
+    "domain": {
+      "pairs": 46,
+      "auc": 0.5,
+      "p": 1.0
+    },
+    "basic": {
+      "pairs": 46,
+      "auc": 0.4782608695652174,
+      "p": 0.5979662698412699
+    },
+    "combined": {
+      "pairs": 46,
+      "auc": 0.43478260869565216,
+      "p": 0.7094742063492063
+    },
+    "setting": {
+      "pairs": 46,
+      "auc": 0.5,
+      "p": 1.0
+    }
+  },
+  "leave_one_seed_out": {
+    "8501": {
+      "n": 84,
+      "positives": 42,
+      "predicted": 43,
+      "tp": 35,
+      "fp": 8,
+      "tn": 34,
+      "fn": 7,
+      "balanced": 0.8214285714285714,
+      "auc": 0.9098639455782312
+    },
+    "8502": {
+      "n": 84,
+      "positives": 40,
+      "predicted": 44,
+      "tp": 34,
+      "fp": 10,
+      "tn": 34,
+      "fn": 6,
+      "balanced": 0.8113636363636363,
+      "auc": 0.8948863636363636
+    },
+    "8503": {
+      "n": 84,
+      "positives": 40,
+      "predicted": 43,
+      "tp": 33,
+      "fp": 10,
+      "tn": 34,
+      "fn": 7,
+      "balanced": 0.7988636363636363,
+      "auc": 0.8954545454545455
+    },
+    "8504": {
+      "n": 84,
+      "positives": 41,
+      "predicted": 44,
+      "tp": 35,
+      "fp": 9,
+      "tn": 34,
+      "fn": 6,
+      "balanced": 0.8221781055019852,
+      "auc": 0.8967668746454907
+    },
+    "8505": {
+      "n": 84,
+      "positives": 39,
+      "predicted": 44,
+      "tp": 34,
+      "fp": 10,
+      "tn": 35,
+      "fn": 5,
+      "balanced": 0.8247863247863247,
+      "auc": 0.9082621082621083
+    },
+    "8506": {
+      "n": 84,
+      "positives": 40,
+      "predicted": 44,
+      "tp": 34,
+      "fp": 10,
+      "tn": 34,
+      "fn": 6,
+      "balanced": 0.8113636363636363,
+      "auc": 0.9034090909090909
+    },
+    "8507": {
+      "n": 84,
+      "positives": 39,
+      "predicted": 44,
+      "tp": 33,
+      "fp": 11,
+      "tn": 34,
+      "fn": 6,
+      "balanced": 0.8008547008547009,
+      "auc": 0.8877492877492877
+    },
+    "8508": {
+      "n": 84,
+      "positives": 41,
+      "predicted": 44,
+      "tp": 35,
+      "fp": 9,
+      "tn": 34,
+      "fn": 6,
+      "balanced": 0.8221781055019852,
+      "auc": 0.9069767441860465
+    }
+  },
+  "transfer_pass": false,
+  "individual_pass": false
+}
