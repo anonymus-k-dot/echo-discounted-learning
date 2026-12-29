@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-29. [Transformer instability](docs/18_instability.md). The feed-forward output was the strongest early trigger. Five of seven echo sites independently caused failure within 200 updates. |
+| **Last experimental work** | 2026-12-29. [Adaptive echo limits](docs/19_limits.md). Local limits changed correction allocation. The matched global discount was equally stable on the tested seeds. All three methods retained 99% on only one of four fresh seeds. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -402,6 +402,28 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 22 — Experiment 14, local limits versus matched global discount (2026-12-29)
+
+- Keep Experiment 12's model, data, optimizer, cloned 1,000-step warmup, zero initial histories and 200-update window. At each of the seven sites cap the nominal α = 0.25 correction norm at a fixed fraction of the ordinary output norm on the same inputs. Use one detached coefficient per site per update across the full batch. Include all projected QKV positions as in Experiment 13.
+- Give the global comparator its own trajectory, gradients and histories. At every update solve for one nonnegative discount shared by all sites so the concatenated L2 norm of the seven applied corrections matches the adaptive path on that seed and step. Recompute on actual incoming activations, require relative error ≤ 0.01% on every nonzero step and zero for zero targets. Record coefficients, norms, realized float32 subtraction differences and local ratios. An unmatched step invalidates that comparison. Check unclipped, capped and matched computations against references.
+- On seed 0 only, screen caps 0.001, 0.0003, 0.0001, 0.00003, 0.00001, 0.000003 and 0.000001 in descending order. Select the first with a valid match, finite loss and ≥99% ordinary training accuracy at every window update and at 1,700 on both paths. Stop a development attempt on failure. No held-out scores select the limit.
+- On untouched seeds 8301–8304 compare adaptive, matched global and frozen. Also test the immediately larger screened cap, if any, as a separate stress check through the window only. Count stability when finite with ≥99% ordinary training accuracy throughout the window. A stability advantage requires adaptive stable and matched global unstable on ≥3/4 seeds at the same cap. If adaptive fails early, global has only a matched prefix and cannot earn a full-window result.
+- For the selected cap continue stable runs and frozen to the Experiment 12 endpoint. Score validation every 100 steps with the third consecutive ≥99% by 30,000 as the hit. Require ≥99% on validation and test 500 steps later. Require strictly earlier retained hits against both matched global and frozen on the same ≥3/4 seeds to claim a learning advantage. Retained hits beat finite deadline misses. Ties, invalid matches and unstable paths cannot earn paired wins. Report paired savings only on common retained hits. Record descriptive timing and memory separately, including the global fitting overhead. No efficiency claim from a single timing.
+
+---
+
+### Plan 22a — reference run on a previously successful seed (2026-12-29)
+
+- After the first three adaptive deadline misses, repeat the selected-cap comparison on seed 8004, chosen because Experiment 12's frozen control reached the target earliest there. This is a post-hoc check of the measurement and training pipeline in a setting with known generalization. Keep all four primary seeds, criteria, limit and deadline unchanged. Report this separately and exclude it from every primary count and summary.
+- Require exact agreement with the archived frozen trajectory, hit and delayed test count, and valid magnitude matches. Report whether adaptive and global also reach and retain 99% and the differences in updates. A hit on a reused seed cannot establish replication.
+
+**Outcomes for Plans 22 and 22a (2026-12-29).** [Experiment 14](docs/19_limits.md) · [Results](results/limits/) · [Reproduction](docs/04_code_and_results_guide.md#22-plan-22-adaptive-echo-limits).
+
+- **22.** Seed 0 selected 0.00001. Both rules kept perfect training accuracy through the window on all four fresh seeds at this cap and 0.00003. All 1,600 paired updates met the 0.01% magnitude tolerance. FC2's median share of squared correction fell from 80.49% to 10.87% with local limits. No stability or joint learning wins. Only seed 8304 retained 99%, after 13,500 steps for global, 13,600 for adaptive and 13,700 for frozen.
+- **22a.** Reused seed 8004 reproduced the archived frozen curve exactly. All three methods hit at 6,200 and scored 3,292/3,293 on delayed test. This diagnostic is excluded from the primary results.
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
@@ -413,7 +435,7 @@ Details are in `docs/03` §8.
    python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _replay
    ```
 2. **Compute-matched comparison** against SGD + label smoothing. Full-workload FLOP measurements and controlled modular timings remain open after Plan 8.
-3. **Transformer stability.** [Experiment 13](docs/18_instability.md) found multiple independent triggers. Compare a bound on local output corrections with a global discount matched for total correction size on fresh seeds. Check stability before evaluating sustained generalization against [Experiment 12](docs/17_transformer.md)'s controls.
+3. **Transformer stability.** Both rules in [Experiment 14](docs/19_limits.md) survived both tested limits on every fresh seed. Find the range where either loses training accuracy on development seeds, then compare stability across that range on fresh seeds. Measure generalization separately against [Experiment 12](docs/17_transformer.md)'s controls.
 4. **Hold out entire symmetry groups** in the other operations and track their accuracy separately. [Experiment 11](docs/16_operations.md) replicated the update advantage on random ordered-pair splits. Efficiency on these operations is still unmeasured.
 5. **Anti-windup cap for label noise.** A `cap` option exists in `src/loo_toy.py` and `src/loop_mlp.py`, but only `e2_loop_mnist.py --cap` exposes it on the command line. It has never been run.
 6. **Adaptive α**: κ = 0.75, and κ = 0.5 at 15% train (`e1_loo_grok.py --kappa ...`).

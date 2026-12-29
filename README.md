@@ -25,6 +25,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - It is harmful with label noise.
   - On a [one-layer transformer](docs/17_transformer.md), α = 0.25 caused numerical failure on all four modular addition seeds. At α = 0.0025, EDL and the matched frozen control retained 99% on the same three seeds. EDL saved a median of zero updates on those pairs and took longer on all four runs.
   - [Transformer layer tests](docs/18_instability.md) identified the feed-forward output as the strongest early trigger at α = 0.25. Its echo alone caused numerical failure within ten updates on 7/8 seeds. Removing it still left all eight runs unstable. Five of seven sites failed independently within 200 updates on four further seeds.
+  - [Adaptive echo limits](docs/19_limits.md) reduced the feed-forward output's median share of squared correction from 80.49% to 10.87% compared with a magnitude-matched global discount. Both stayed stable on all four fresh transformer seeds. Only one seed reached sustained 99% with any method, and the matched global discount got there 100 updates earlier than local limits.
   - Full details are in `docs/03`.
 
 ## Status and handover
@@ -57,6 +58,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/16_operations.md](docs/16_operations.md) | Full and one-block EDL on three other modular operations with four seeds and two training fractions. |
 | [docs/17_transformer.md](docs/17_transformer.md) | Transformer transfer, discount stability, paired AdamW and frozen controls, time and memory. |
 | [docs/18_instability.md](docs/18_instability.md) | Transformer layer ablations, weight swaps and delayed numerical failures. |
+| [docs/19_limits.md](docs/19_limits.md) | Adaptive layer limits versus a global discount matched on every update. |
 
 ## Code
 

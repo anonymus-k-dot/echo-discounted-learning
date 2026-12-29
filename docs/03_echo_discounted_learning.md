@@ -276,6 +276,10 @@ On 30% modular addition with the §8.6 transformer, discounting each example's o
 
 At α = 0.25, the feed-forward output had the largest direct correction relative to local output on all eight seeds. Its echo alone caused numerical failure within ten updates on 7/8. No single removal rescued training. At the first accuracy drop, swapping just the EDL query, key and value weights into the same-step control took it below 99% on 8/8. Over 200 updates on four new seeds, token, QKV, both feed-forward projections and readout each failed alone on 4/4. Position and attention output survived separately, but together failed on one seed. These measurements isolate where training breaks down. The question of how to retain useful generalization gains remains open. [Experiment 13](18_instability.md) · [Results](../results/instability/).
 
+### 8.22 Adaptive echo limits (2026-12-29)
+
+On the same transformer, limiting direct corrections to 0.001% of each site's output reduced FC2's median share of squared correction from 80.49% under the matched global discount to 10.87%. The total correction matched within 0.01% on every update. Both methods kept perfect training accuracy on all four fresh seeds through the window at this limit and at three times the limit. Only seed 8304 reached and retained 99%, at 13,500 updates for matched global, 13,600 for local limits and 13,700 for frozen. Neither a stability advantage nor a consistent learning advantage emerged. [Experiment 14](19_limits.md) · [Results](../results/limits/).
+
 ---
 
 ## 9. Corrections and previously unreported results (added 2026-11-28)

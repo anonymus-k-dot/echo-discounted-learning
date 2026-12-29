@@ -24,6 +24,7 @@ Contents:
 19. [Plan 19 modular operation replication](#19-plan-19-modular-operation-replication)
 20. [Plan 20 transformer transfer](#20-plan-20-transformer-transfer)
 21. [Plan 21 transformer instability](#21-plan-21-transformer-instability)
+22. [Plan 22 adaptive echo limits](#22-plan-22-adaptive-echo-limits)
 
 ---
 
@@ -570,3 +571,29 @@ python -B experiments/analyze_instability.py --tag replay1 --csv --plot
 - [transformer_horizon.py](../experiments/transformer_horizon.py) saves [the full-window runs](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_solo-0-5-19-25-74-81-127_full0025_s8201-4.jsonl) and, with `--pair`, [the post-hoc pair](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_pair10_s8201-4.jsonl). Both record the first bad update or continue through update 1,200. The four seeds are distinct from the short runs.
 - [analyze_instability.py](../experiments/analyze_instability.py) audits the panels, initial scores, stopping rules, control agreement, splice endpoints and subset selections. In the [short CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit_runs.csv) and [long CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_solo-0-5-10-19-25-74-81-127_full0025_s8201-4.csv), `failure` is the first detected nonfinite step, `drop` the first finite training score below 99% and `intact` indicates a finite run ending at or above 99%. Empty cells indicate missing events or observations. The [layer CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit_layers.csv) combines paired switch counts, solo and swap decisions and median norms and ratios. The [chart](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit.png) shows the initial correction and outcomes by seed.
 - [test_instability.py](../experiments/test_instability.py) checks masked updates against dense per-example autograd and the original paths, repeated embedding rows, unit scaling, local statistics, hybrid weights, subset comparisons and failure classification.
+
+---
+
+## 22. Plan 22 adaptive echo limits
+
+[Experiment 14](19_limits.md) and [§8.22](03_echo_discounted_learning.md#822-adaptive-echo-limits-2026-12-29) compare two ways of distributing the same amount of echo correction. Run these checks from the repository root with PyTorch. They need no GPU.
+
+```powershell
+python -B experiments/test_limits.py -v
+python -B experiments/analyze_limits.py --reference
+```
+
+To rerun on CUDA, use the same unused alphanumeric suffix throughout. The suffix precedes the extension in each output. File creation is exclusive. Matplotlib is required only for plotting.
+
+```powershell
+python -B experiments/echo_limits.py --tag replay1
+python -B experiments/limit_transfer.py --tag replay1
+python -B experiments/limit_reference.py --tag replay1
+python -B experiments/analyze_limits.py --tag replay1 --reference --csv --plot
+```
+
+- [echo_limits.py](../experiments/echo_limits.py) uses the original [echo layers](../src/echo_layers.py) with a callable discount that records direct corrections. It runs the [development screen](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_caps1-3e-3to-6_d500_s0.json). The file name identifies the grid, and the JSON lists the attempted caps in order. Each trace includes the number of forward evaluations, total correction norm, realized subtraction norm and a row per site in header order. Layer fields are the ordinary output norm, unscaled echo norm, discount, scaled correction norm and realized subtraction norm. All use the same current inputs.
+- [limit_transfer.py](../experiments/limit_transfer.py) writes the [evaluation JSONL](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4.jsonl). The selected cap and the adjacent stress cap appear in the name. The header records device, software, model, protocol and sites. Each seed includes stress windows, the three main trajectories, training and validation counts, any delayed test count, timing and additional peak allocation. The frozen reference uses [Experiment 12's trainer](../experiments/transformer_transfer.py).
+- [analyze_limits.py](../experiments/analyze_limits.py) audits pairing, cap calculations, scalar equality, aggregate matching, stopping and retention. The [run CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_runs.csv) gives validation milestones and paired savings in updates. The [matching CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_match.csv) includes the development screen, stability and maximum relative mismatch before and after floating-point subtraction. A prefix ends when no further target exists. The [site CSV](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4_sites.csv) reports per-seed medians over noninitial steps, the number of local discounts below 0.25 and each site's share of total squared correction. The [chart](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_stress3e-05_v100_t30000_d500_s8301-4.png) combines site measurements with validation trajectories. CSV accuracies, ratios, shares and errors are fractions. Blank entries denote unavailable or inapplicable values.
+- [test_limits.py](../experiments/test_limits.py) checks detached scaling, zero and impossible targets, unchanged fixed-discount updates, matched gradient and logit agreement with explicitly discounted per-example networks, uniformity and prefix classification.
+- [limit_reference.py](../experiments/limit_reference.py) saves the [separate seed-8004 replay](../results/limits/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_match1e-4_local-global-frozen_c1e-05_v100_t30000_d500_reference_s8004.json) and compares its frozen trajectory with the archived Experiment 12 run. Omit this command and the analyzer's `--reference` option to reproduce just the primary study. The reference is excluded from every CSV and plot.

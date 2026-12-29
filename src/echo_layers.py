@@ -24,6 +24,13 @@ class EchoCtx:
         self.alpha = 0.0
 
 
+def discounted(ctx, base, echo):
+    """Allow a detached, activation-dependent discount as well as a fixed scalar."""
+    if callable(ctx.alpha):
+        return ctx.alpha(base, echo)
+    return base - ctx.alpha * echo
+
+
 class EchoLinear(nn.Linear):
     def setup(self, ctx, N):
         self.ctx = ctx
@@ -40,7 +47,7 @@ class EchoLinear(nn.Linear):
             corr = torch.einsum("boi,bti->bto", U, xs)
             if self.Ub is not None:
                 corr = corr + self.Ub[ctx.src].unsqueeze(1)
-            y = y - ctx.alpha * corr.reshape(y.shape)
+            y = discounted(ctx, y, corr.reshape(y.shape))
         if ctx.capture and y.requires_grad:
             xin = x.detach().reshape(x.shape[0], -1, x.shape[-1])
 
@@ -70,7 +77,7 @@ class EchoTable(nn.Module):
         if ctx.active:
             same = (ids.unsqueeze(2) == ids.unsqueeze(1)).float()            # (B, T, T): slots sharing a row
             echo = torch.einsum("bst,btd->bsd", same, self.U[ctx.src])
-            rows = rows - ctx.alpha * echo
+            rows = discounted(ctx, rows, echo)
         if ctx.capture and rows.requires_grad:
             def hook(g, ids=ids):
                 self.fac = (ids, g)               # gradient wrt the row read at each slot, (B, T, d)
