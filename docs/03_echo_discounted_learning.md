@@ -272,6 +272,10 @@ Full-history EDL reached sustained 99% earlier than plain and smoothed SGD and r
 
 On 30% modular addition with the §8.6 transformer, discounting each example's own history during updates 1,001–1,200 at α = 0.25 caused numerical failure on 4/4 seeds. The original trainer reproduced nonfinite loss within six EDL updates. At α = 0.0025, selected on seed 0 for training stability, EDL and frozen preconditioning alone both reached and retained 99% on the same 3/4 seeds. EDL was 200 updates earlier, 600 later and tied on those pairs. It beat both frozen and AdamW on 0/4 seeds. History storage was 2.21 GiB and all four timed runs took longer than frozen. The optimizer also changed from the MLP study, so this result leaves the cause of the transfer failure open. [Experiment 12](17_transformer.md) · [Results](../results/transformer/).
 
+### 8.21 Transformer instability (2026-12-29)
+
+At α = 0.25, the feed-forward output had the largest direct correction relative to local output on all eight seeds. Its echo alone caused numerical failure within ten updates on 7/8. No single removal rescued training. At the first accuracy drop, swapping just the EDL query, key and value weights into the same-step control took it below 99% on 8/8. Over 200 updates on four new seeds, token, QKV, both feed-forward projections and readout each failed alone on 4/4. Position and attention output survived separately, but together failed on one seed. These measurements isolate where training breaks down. The question of how to retain useful generalization gains remains open. [Experiment 13](18_instability.md) · [Results](../results/instability/).
+
 ---
 
 ## 9. Corrections and previously unreported results (added 2026-11-28)

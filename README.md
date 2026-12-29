@@ -24,6 +24,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
   - On [MNIST](docs/10_image_b1.md), one-block EDL retained final accuracy on 1,000 and 10,000 training images. Neither tested window consistently saved both time and arithmetic against the fastest conventional control. [Restoring full echo histories](docs/11_echo_compare.md) left the qualifying epoch unchanged in all 64 paired comparisons.
   - It is harmful with label noise.
   - On a [one-layer transformer](docs/17_transformer.md), α = 0.25 caused numerical failure on all four modular addition seeds. At α = 0.0025, EDL and the matched frozen control retained 99% on the same three seeds. EDL saved a median of zero updates on those pairs and took longer on all four runs.
+  - [Transformer layer tests](docs/18_instability.md) identified the feed-forward output as the strongest early trigger at α = 0.25. Its echo alone caused numerical failure within ten updates on 7/8 seeds. Removing it still left all eight runs unstable. Five of seven sites failed independently within 200 updates on four further seeds.
   - Full details are in `docs/03`.
 
 ## Status and handover
@@ -55,6 +56,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/15_structure.md](docs/15_structure.md) | Layer and temporal controls, selective direction changes and a corrected temporal match. |
 | [docs/16_operations.md](docs/16_operations.md) | Full and one-block EDL on three other modular operations with four seeds and two training fractions. |
 | [docs/17_transformer.md](docs/17_transformer.md) | Transformer transfer, discount stability, paired AdamW and frozen controls, time and memory. |
+| [docs/18_instability.md](docs/18_instability.md) | Transformer layer ablations, weight swaps and delayed numerical failures. |
 
 ## Code
 

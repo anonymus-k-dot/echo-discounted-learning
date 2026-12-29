@@ -23,6 +23,7 @@ Contents:
 18. [Plan 18 layer direction and temporal structure](#18-plan-18-layer-direction-and-temporal-structure)
 19. [Plan 19 modular operation replication](#19-plan-19-modular-operation-replication)
 20. [Plan 20 transformer transfer](#20-plan-20-transformer-transfer)
+21. [Plan 21 transformer instability](#21-plan-21-transformer-instability)
 
 ---
 
@@ -542,3 +543,30 @@ python -B experiments/analyze_transformer.py --tag replay1 --csv --plot
 - [verify_transformer.py](../experiments/verify_transformer.py) produces the [ten-step replay JSON](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004_verify10.json). It repeats the four warmups, then checks the original full-token trainer on each update. Each boolean records finiteness of the named state. It also compares eager and graph weights on the secondary and AdamW paths.
 - [analyze_transformer.py](../experiments/analyze_transformer.py) checks the paired grid, shared prefixes, diagnostics, consecutive thresholds, stopping and delayed retention. The [CSV](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004.csv) gives one row per arm and seed. Accuracies are fractions. The milestone columns give third checks. Positive `saved_*` counts updates saved on common retained hits. A blank denotes an unavailable or inapplicable value. The [chart](../results/transformer/v1_add97f30_tf128h4ff512_AdamW-Frozen-EDL_a25-0025_u1001-1200_lr001wd1_b90-98_v100_t30000_d500_s8001-8004.png) plots validation curves, qualifying checks and primary failures.
 - [test_transformer.py](../experiments/test_transformer.py) checks model and gradient equivalence, frozen updates, the original echo trainer, explicit per-example autograd, stability selection, threshold streaks, the deadline, retention and paired wins.
+
+---
+
+## 21. Plan 21 transformer instability
+
+[Experiment 13](18_instability.md) and [§8.21](03_echo_discounted_learning.md#821-transformer-instability-2026-12-29) use the following files. Check the saved runs and reference tests on CPU from the repository root.
+
+```powershell
+python -B experiments/test_instability.py -v
+python -B experiments/analyze_instability.py
+```
+
+To repeat the GPU runs, choose a shared unused alphanumeric suffix. Files are created exclusively with the suffix immediately before the extension. Replays use deterministic float32 PyTorch and compare the original seeds' warmup scores exactly with [Experiment 12](#20-plan-20-transformer-transfer), so changes in hardware or software can break the check. Only the plot requires Matplotlib.
+
+```powershell
+python -B experiments/transformer_instability.py --tag replay1
+python -B experiments/transformer_splice.py --tag replay1
+python -B experiments/transformer_horizon.py --tag replay1
+python -B experiments/transformer_horizon.py --pair --tag replay1
+python -B experiments/analyze_instability.py --tag replay1 --csv --plot
+```
+
+- [transformer_instability.py](../experiments/transformer_instability.py) uses the Experiment 12 optimizer, model and history updates. Mask bits 1, 2, 4, 8, 16, 32 and 64 enable token, position, QKV, attention output, FC1, FC2 and readout respectively. The [short JSONL](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit.jsonl) records configuration, per-seed warmup and trajectories. Full-mask paths include local measurements in header order. The first history records effective gradient gain, relative parameter correction and diagonal scale statistics for the two standard discounts. Table norms sum repeated row contributions before squaring. Unit scaling applies only to history updates.
+- [transformer_splice.py](../experiments/transformer_splice.py) saves [matched replays and weight swaps](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_splice128_drop99_s8001-4_8101-4.json). Each hybrid array index selects module weights from EDL using the same bits and takes the rest from the matched frozen control. The gradient differences include both the effect of discounting and earlier model divergence.
+- [transformer_horizon.py](../experiments/transformer_horizon.py) saves [the full-window runs](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_solo-0-5-19-25-74-81-127_full0025_s8201-4.jsonl) and, with `--pair`, [the post-hoc pair](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_pair10_s8201-4.jsonl). Both record the first bad update or continue through update 1,200. The four seeds are distinct from the short runs.
+- [analyze_instability.py](../experiments/analyze_instability.py) audits the panels, initial scores, stopping rules, control agreement, splice endpoints and subset selections. In the [short CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit_runs.csv) and [long CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1200_a25_solo-0-5-10-19-25-74-81-127_full0025_s8201-4.csv), `failure` is the first detected nonfinite step, `drop` the first finite training score below 99% and `intact` indicates a finite run ending at or above 99%. Empty cells indicate missing events or observations. The [layer CSV](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit_layers.csv) combines paired switch counts, solo and swap decisions and median norms and ratios. The [chart](../results/instability/v1_add97f30_tf128h4ff512_lr001wd1_b90-98_u1001-1010_a25_all128_s8001-4_edges_s8101-4_full0025-unit.png) shows the initial correction and outcomes by seed.
+- [test_instability.py](../experiments/test_instability.py) checks masked updates against dense per-example autograd and the original paths, repeated embedding rows, unit scaling, local statistics, hybrid weights, subset comparisons and failure classification.

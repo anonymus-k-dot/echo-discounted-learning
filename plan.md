@@ -20,7 +20,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-29. [Transformer transfer](docs/17_transformer.md). The original discount failed numerically. The smaller discount gave no consistent gain over the frozen control. |
+| **Last experimental work** | 2026-12-29. [Transformer instability](docs/18_instability.md). The feed-forward output was the strongest early trigger. Five of seven echo sites independently caused failure within 200 updates. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -366,6 +366,42 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 21 — Experiment 13, which transformer echoes trigger instability? (2026-12-29)
+
+- Reproduce the Experiment 12 warmups on seeds 8001–8004. Test all 128 subsets of token, position, combined QKV, attention output, feed-forward input, feed-forward output and readout echoes at α = 0.25. Clone the identical frozen state before every trajectory. Mask only history use and storage. Keep all ordinary parameters trainable. On fresh seeds 8101–8104 repeat the empty, full, single-layer and leave-one-out masks.
+- Inspect updates 1,001–1,010. Define failure as the first nonfinite discounted loss before an update, or nonfinite ordinary training loss, weights or momentum just after it. Separately flag a finite loss of training accuracy below 99%. Require full EDL to reproduce failure and the empty mask and α = 0.0025 full control to stay finite. Test unit scaling in the echo history alone, leaving the model optimizer unchanged. Use training diagnostics only, with no test-set selection.
+- Call a layer sufficient for early failure if its solo echo fails on at least 3/4 seeds in each panel. Call its removal a rescue if the full path fails and dropping that layer stays finite with at least 99% final training accuracy on at least 3/4 in each panel. Count failures added and prevented across paired subsets and look for minimal failing combinations. Distinguish delayed failure from rescue. These short runs cannot establish long-term stability or improved learning.
+- Trace direct corrections relative to local outputs on the same inputs, activation sizes, and frozen scaling before divergence. Compare the first nonzero corrections to later growth. Check masked updates against the Experiment 12 paths and an independent dense reference. Require reproducible interventions before attributing failure to a layer, regardless of its apparent amplification.
+
+---
+
+### Plan 21a — locate the first accuracy collapse (2026-12-29)
+
+- The first two original seeds show a large jump in ordinary training loss while the direct activation changes are still small. Separate where the echo enters from where the resulting weight changes do harm. Replay full EDL and frozen training side by side on all eight seeds, requiring agreement with Plan 21. Through the first full-path drop below 99% training accuracy, record each module's weight divergence and the size of the difference between the two paths' gradients before and after frozen scaling.
+- At that first drop, splice each subset of full-path module weights into the same-step frozen model and score all 128 combinations without further updates. Count which single transplants lower accuracy below 99%, and which single reversions restore it. Require at least 3/4 in each panel for a replicated effect. This diagnostic localizes a specific loss of accuracy, with no claim that a splice prevents future failure. If the first drop is already nonfinite, report that case separately.
+
+---
+
+### Plan 21b — distinguish early failure from delayed failure (2026-12-29)
+
+- After the ten-step analysis, test four untouched seeds 8201–8204 through the full 200-update window at 0.25. Check every update as before. Run each single site, all sites, the frozen control, and the most inclusive mask retaining 99% at update 1,010 on all original seeds (74, position + attention output + readout). Include each minimal subset failing on all original seeds (5, 19, 25, 32 and 81) to check the observed interactions. Run full EDL at 0.0025 as a control.
+- Require the two controls to stay finite and retain at least 99% at 1,200. For each path distinguish failures within ten steps, later failures, and completion with or without 99% training accuracy. Require at least 3/4 numerical failures to call a site or combination sufficient over this window. For an interaction, report whether its component sites also fail alone. This follow-up cannot change the primary ten-step decisions.
+
+---
+
+### Plan 21c — check the two surviving sites together (2026-12-29)
+
+- Position and attention output were the only solo sites completing all 200 updates on 8201–8204. Test their union (mask 10) over the same window on the same seeds, with identical warmups and failure checks. Report how many pairs remain finite and retain 99% training accuracy through every update. This is a post-hoc interaction check on reused seeds.
+
+**Outcomes for Plans 21–21c (2026-12-29).** [Experiment 13](docs/18_instability.md) · [Results](results/instability/) · [Reproduction](docs/04_code_and_results_guide.md#21-plan-21-transformer-instability).
+
+- **21.** Full failure reproduced on 8/8 with both standard controls intact. Only FC2 met the early solo criterion (4/4 original, 3/4 fresh). All 256 original masks containing FC2 failed. No single removal rescued training. Replacing frozen history scaling with unit scaling kept training finite through ten updates.
+- **21a.** Swapping QKV alone into the matched control reproduced the first training drop below 99% on 8/8. Token, position and FC2 also met the replication threshold. Reverting one site never restored 99%.
+- **21b.** Both controls stayed perfect. Five solo sites failed within 200 steps on 4/4 each. Position and attention output stayed perfect alone. Mask 74 failed after 20–26 updates. All selected minimal combinations failed within ten.
+- **21c.** The position and attention output pair retained 99% throughout on 3/4. Seed 8201 became nonfinite at update 1,126.
+
+---
+
 ## Open work, in priority order
 
 **Next for modular efficiency.** Investigate the seed 26 sensitivity from [Experiment 3](docs/08_factors.md) and the within-seed timing variability in [Experiment 4](docs/09_repeat.md). Keep these diagnostics separate from future confirmation seeds.
@@ -377,7 +413,7 @@ Details are in `docs/03` §8.
    python experiments/e5_edl_echo.py --arch untied --mode edl --alpha 0.25 --lr 1.0 --wd 0.02 --frac 0.3 --steps 3000 --every 100 --tag _replay
    ```
 2. **Compute-matched comparison** against SGD + label smoothing. Full-workload FLOP measurements and controlled modular timings remain open after Plan 8.
-3. **Transformer stability.** Measure per-layer echo size, activation growth and frozen scaling before the loss explodes. [Experiment 12](docs/17_transformer.md) leaves open whether the optimizer or architecture drives the failure. Reserve fresh seeds for any revised rule.
+3. **Transformer stability.** [Experiment 13](docs/18_instability.md) found multiple independent triggers. Compare a bound on local output corrections with a global discount matched for total correction size on fresh seeds. Check stability before evaluating sustained generalization against [Experiment 12](docs/17_transformer.md)'s controls.
 4. **Hold out entire symmetry groups** in the other operations and track their accuracy separately. [Experiment 11](docs/16_operations.md) replicated the update advantage on random ordered-pair splits. Efficiency on these operations is still unmeasured.
 5. **Anti-windup cap for label noise.** A `cap` option exists in `src/loo_toy.py` and `src/loop_mlp.py`, but only `e2_loop_mnist.py --cap` exposes it on the command line. It has never been run.
 6. **Adaptive α**: κ = 0.75, and κ = 0.5 at 15% train (`e1_loo_grok.py --kappa ...`).
