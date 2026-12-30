@@ -20,7 +20,9 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | | |
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
-| **Last experimental work** | 2026-12-30. [Gradient forecasts](docs/20_forecast.md). Gradient geometry distinguished broad settings but failed both predictive criteria. The simpler setting lookup performed better. |
+| **Latest theory** | [Plan 25](docs/22_redundancy.md). Source pooling preserves the full-batch trajectory under weight-preserving copy splits. Centering cancels common histories but can leave biased predictions and unstable echoes. No change to the training algorithm. |
+| **Latest diagnostic** | [Plan 26](docs/23_gate_return.md). A source's history changed peer ReLU gates in a fixed B1 replay. The immediate response was small. Accumulating responses without feedback produced a large opposing signal. Training benefit is unknown. |
+| **Last forecast experiment** | 2026-12-30. [Gradient forecasts](docs/20_forecast.md). Gradient geometry distinguished broad settings but failed both predictive criteria. The simpler setting lookup performed better. |
 | **Paper scope** | [Literature review](docs/21_novelty.md) and [search record](docs/21_search_record.md). The candidate contribution is persistent, unnormalized, example-specific perturbations and their one-block approximation for modular grokking. Direct comparisons against 1-SAM and history controls remain open. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
@@ -464,7 +466,51 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 25 — Redundancy, independent evidence and echo sharing (2026-12-30)
+
+**Goal.** Define which evidence EDL should discount, state what it can infer, and check the novelty of replacing row identity by a relation between observations.
+
+**Method.** Derive the weighted full-batch rule, test copy splitting, independent repeats, transfer and limiting cases on small deterministic examples, and search for equivalent formulations in statistics, optimization and representation learning. Leave the production trainer and old results unchanged.
+
+**Decision.** Reject a similarity-only interpretation if two observationally identical situations require different decisions. Check that any proposed alternative preserves the trajectory under weight-preserving splits and does not pool known independent observations merely for agreement. Report reductions to prior methods, risks and negative results. These checks cannot establish a speed or accuracy gain.
+
+**Outcome (2026-12-30).** [Mathematics and novelty](docs/22_redundancy.md) · [Deterministic checks](results/redundancy/v1_linear_lr0.5_a0.5_m0_wd0_t2-64_copies1-2-4_split1-3_noise0.25.json) · [Reproduction](docs/04_code_and_results_guide.md#24-plan-25-redundancy-checks). Rejected similarity alone. The same observed values can be copies or independent evidence. Source pooling reduced to grouped EDL. Centered histories protected the common direction in a constructed example, yet SGD had lower final probe loss. Conflicting observations excited an unstable mode. Priority for the persistent combination remains open.
+
+---
+
+### Plan 26 — Screen substantial changes to EDL (2026-12-30)
+
+**Goal.** Find a defensible direction that retains evaluation of each example after discounting its own history. Leave the similarity and centering proposal shelved.
+
+**Method.** Check primary papers and neighboring terminology, derive competing formulations and limiting cases, and check small mathematical examples. No change to model training.
+
+**Decision.** Reject renamed known updates and changes that only adjust benchmarks, storage or coefficients. Require a specific new capability, a separating example, feasible first test and explicit conditions for abandoning a candidate. Report if high novelty remains unverified.
+
+### Plan 26a — Check that the proposed feedback exists (2026-12-30)
+
+**Before observing the probe.** Use the unmodified analytic SGD and B1 steps on CPU, modular addition at 20%, development seed 0. For 32 fixed training sources and all other training peers at updates 225, 300 and 399, temporarily subtract the source's discounted first affine history from peer preactivations. Change only the peer's ReLU backward mask, then measure the difference on the source's next hidden preactivation. Compare to the ordinary B1 hidden correction and compute the variance cost of sampling one peer. Check matrix products against explicit construction. Zero response rules out this intervention at the sampled states. Nonzero response establishes feasibility only. No test evaluation or change to the optimizer.
+
+---
+
+### Plan 26b — Does the response accumulate? (2026-12-30)
+
+**Follow-up after 26a.** The single-update response was small and single-peer sampling noisy. Track the same intervention for the first eight sources across the entire active window with the optimizer's actual momentum and decay. Keep all baseline decisions fixed. Compare cumulative and instantaneous first-layer readouts on this same subset, report additional next-gate switches and compare against a cyclic wrong source. Cross-check sparse accumulation against a dense calculation. This is exploratory and cannot establish learning benefit.
+
+---
+
+### Plan 26c — Check direction and receiver specificity (2026-12-30)
+
+**After 26b.** The accumulated change exceeded the direct readout norm at all three probes. Before interpreting this as an additional direction, measure its pooled cosine and fraction outside the span of the direct readout for each receiver, and compare all seven nonzero cyclic offsets. Reproduce the first two reports. The offsets control assignment only, without matching norms. No efficacy claims.
+
+**Outcome for 26–26c.** [Literature, separating example and decision](docs/23_gate_return.md). The [single-update probe](results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_first32_allpeers_s0_cpu2_fp32.json) detected an effect for all sampled sources, with high variance for a single uniform peer. In the [eight-source follow-up](results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_momentum_first8_allpeers_s0_cpu2_fp32.json) the accumulated response reached 4.48 times the direct hidden correction norm by update 399, with cosine −0.882. The repeated calculations agreed. No response was used in training. Priority and benefit remain open.
+
+---
+
 ## Open work, in priority order
+
+**Next for novelty.** [Check the one-update intervention](docs/23_gate_return.md#5-cost-and-a-finite-decision) against explicit matrices, matched scaling, wrong assignment and fresh perturbation. Count gate search cost. Avoid carrying the uncontrolled accumulated response into training.
+
+**Shelved.** [Redundancy and centering](docs/22_redundancy.md#5-decision-for-the-existing-project) lack a strong novelty case. The modular generator has no repeated ordered inputs.
 
 **Next for the paper.** [Separate the value of example-specific history from fresh, one-step and shared perturbations](docs/21_novelty.md#7-the-experiment-that-changes-the-novelty-verdict). Include SAM with decay and 1-SAM, measure B1 separately and refresh the search before submission, especially the unresolved GCAM lead. General-purpose extensions are outside this manuscript.
 

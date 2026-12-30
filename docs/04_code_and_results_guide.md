@@ -632,3 +632,25 @@ python -B experiments/analyze_forecast.py --recheck --tag replay1 --export
 ```
 
 The [follow-up predictions](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8_predictions.jsonl), [outcomes](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8_outcomes.jsonl) and [CSV](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8.csv) retain the original sign. The [separate permutation result](../results/forecast/v1_B1-C_a25_m9_p97f20-30-40-50_u201-400_v50t6000d200_M1-10k_u41-160_201-400_v20t900d100_g512_r1_b20_recheck_sub40-50_x2y230_M1kearly_s8601-8.json) tests lower scores as evidence for a benefit. No fitting occurs on follow-up outcomes.
+
+## 24. Plan 25 redundancy checks
+
+[check_redundancy.py](../experiments/check_redundancy.py) checks the binary information example, linear EDL residual recurrence, weight-preserving splits, common-direction cancellation, loss bias and conflicting-label instability in [the redundancy note](22_redundancy.md). Run at the repository root with NumPy on CPU. The first command recomputes and compares the saved report. The second regenerates the deterministic file.
+
+```powershell
+python -B experiments/check_redundancy.py
+python -B experiments/check_redundancy.py --save
+```
+
+The [JSON report](../results/redundancy/v1_linear_lr0.5_a0.5_m0_wd0_t2-64_copies1-2-4_split1-3_noise0.25.json) records toy calculations only. The name encodes learning rate, discount, momentum, decay, update endpoints, copy counts, selective split ratio and binary error probability. The script fixes the features, targets, weights, zero initialization and comparison arms. No data download, model checkpoint or GPU is needed.
+
+## 25. Plan 26 peer gate probe
+
+[probe_gate_return.py](../experiments/probe_gate_return.py) measures how subtracting one source's discounted first-layer history would change the ReLU masks used in other examples' backward passes. [Plan 26 analysis](23_gate_return.md) describes the proposed use in EDL. Both probes leave the B1 trajectory unchanged. Run from the repository root. The saved runs used PyTorch 2.14.0+cu130, CPU, two threads and FP32. Add `--save` to a command to regenerate its JSON. Without that flag it prints summaries only.
+
+```powershell
+python -B experiments/probe_gate_return.py
+python -B experiments/probe_gate_return.py --track
+```
+
+The [32-source report](../results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_first32_allpeers_s0_cpu2_fp32.json) reads the most recent update. The [eight-source follow-up](../results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_momentum_first8_allpeers_s0_cpu2_fp32.json) also tracks momentum, decay and cyclic reassignments. Filenames encode addition modulo 97, 20% training, embedding and hidden widths, learning rate, weight decay, momentum, B1 discount, active updates, readout times, source subset, all peers, seed, CPU threads and precision. Data are generated locally. Both commands check contractions against explicit matrices for the first source at the checkpoints. Neither command evaluates test performance.

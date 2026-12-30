@@ -62,6 +62,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/19_limits.md](docs/19_limits.md) | Adaptive layer limits versus a global discount matched on every update. |
 | [docs/20_forecast.md](docs/20_forecast.md) | Training-only gradient forecasts of B1 gains, simpler baselines and a fresh ranking check. |
 | [docs/21_novelty.md](docs/21_novelty.md) | Literature review, mathematical connections, publication claims and proposed controls. [Search record](docs/21_search_record.md). |
+| [docs/22_redundancy.md](docs/22_redundancy.md) | Source identity, predictive information and echo centering. Includes a copy-splitting proof, counterexamples and prior art. Research proposal only. |
 
 ## Code
 
