@@ -79,6 +79,8 @@ All six pre-registered criteria pass on 4/4 seeds.
 
 ## 6. Novelty assessment (searches 2026-10-22; see doc 00 §5)
 
+> **Update, 2026-12-30.** The historical assessment below is superseded by the [literature review](21_novelty.md) and [search record](21_search_record.md). Individual weight perturbations, temporal reuse of perturbed gradients, fractional removal and orthogonal decomposition all have precedents. See §1 of the review for the exact descent–ascent interpretation and §4 for the scope of the kernel result.
+
 - **Training-data attribution** (influence functions, TracIn, TRAK, SOURCE, influence imprints) stores or estimates per-example contributions *after* training, for analysis. None uses them to move the point where a training gradient is evaluated.
 - **MAT** (Bayat et al., ICLR 2025) uses predictions from separately trained held-out models to shift logits. EDL uses no extra model and changes the gradient's evaluation point.
 - **AND-mask and GAF** filter gradients by agreement. **SAGA** stores per-example gradients for variance reduction. **SAM** and random weight perturbation evaluate gradients at adversarial or random points. EDL evaluates at a deterministic, example-specific "un-learned" point.
@@ -320,3 +322,7 @@ Before enabling B1, six features of ordinary per-example training gradients pred
 
 - The novelty search queries and results from 2026-10-22 (§6). Only their conclusion is recorded.
 - Why the work was stopped during the generality phase.
+
+### 9.4 Publication corrections (2026-12-30)
+
+For §§1–2, the momentum echo is a decayed gradient history with an immediate momentum multiplier. It is not the exact realized displacement at the current step or a retrained leave-one-out model. The scalar fixed-feature squared-loss calculation gives a positive-semidefinite boundary. Strict decay of all residual modes needs positive definiteness and, for discrete updates, a suitable step size. The loss-gradient Gram measured in the MLP is a diagnostic. The [updated derivation](21_novelty.md) explains these distinctions. For §§6–7, the evidence supports a specific update and empirical study. General priority for a new credit-assignment principle remains unestablished.

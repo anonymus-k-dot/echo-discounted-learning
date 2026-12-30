@@ -21,6 +21,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 |---|---|
 | **Compute analysis** | [Plan 8 results](docs/05_compute.md). Arithmetic savings are possible. The paired MNIST diagnostic failed the time criterion. |
 | **Last experimental work** | 2026-12-30. [Gradient forecasts](docs/20_forecast.md). Gradient geometry distinguished broad settings but failed both predictive criteria. The simpler setting lookup performed better. |
+| **Paper scope** | [Literature review](docs/21_novelty.md) and [search record](docs/21_search_record.md). The candidate contribution is persistent, unnormalized, example-specific perturbations and their one-block approximation for modular grokking. Direct comparisons against 1-SAM and history controls remain open. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
@@ -451,7 +452,21 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 24 — Literature review and novelty assessment (2026-12-30)
+
+**Goal.** Determine which parts of the implemented EDL rule and modular grokking results are distinct from existing work. General-purpose EDL is outside this paper.
+
+**Method.** Search across learning, optimization, inference and kernel terminology. Check the closest primary sources against the full-history and one-block updates, including special cases. Save search terms, links, evidence and limitations. No training runs.
+
+**Decision.** An earlier equivalent recurrence defeats priority for that rule. For partial matches, specify the remaining difference and what evidence would distinguish it. An unsuccessful search for an exact match supports only a bounded claim.
+
+**Outcome (2026-12-30).** [Review and derivations](docs/21_novelty.md) · [Search record](docs/21_search_record.md). No exact published match was verified in this search. Full EDL admits an exact simultaneous descent–ascent formulation. 1-SAM, DP-SAT-Momentum and LookSAM anticipate key ingredients. SAM with weight decay has already accelerated modular grokking. Limit the claim to the specific combination and measured results. No new training runs.
+
+---
+
 ## Open work, in priority order
+
+**Next for the paper.** [Separate the value of example-specific history from fresh, one-step and shared perturbations](docs/21_novelty.md#7-the-experiment-that-changes-the-novelty-verdict). Include SAM with decay and 1-SAM, measure B1 separately and refresh the search before submission, especially the unresolved GCAM lead. General-purpose extensions are outside this manuscript.
 
 **Next for prediction.** Test whether changes in training gradients over multiple ordinary checkpoints predict continuous paired update savings within a setting. Use the [Experiment 15](docs/20_forecast.md) setting lookup as a benchmark and reserve fresh seeds.
 
@@ -474,7 +489,6 @@ Details are in `docs/03` §8.
    - `echo_layers` vs `loo_toy` agreement to 1e-9;
    - step timing.
 8. **Per-example attribution for adaptive optimizers (Adam).** This is a research question; there is no plan yet.
-9. **Literature review before any novelty claim.** The searches from 2026-10-22 were not saved (`docs/03` §6).
 
 ---
 

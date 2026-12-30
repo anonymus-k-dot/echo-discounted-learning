@@ -2,9 +2,9 @@
 
 A credit-assignment rule in which each training example's gradient is evaluated at the parameters minus a fraction α of that example's *own* accumulated past influence:
 
-  g̃_i = ∇ℓ_i(θ − α·u_i),   with u_i the exact (first-order) cumulative displacement of θ caused by example i.
+  g̃_i = ∇ℓ_i(θ − α·u_i),   with u_i a decayed history of example i's gradient contributions. Under momentum, the implementation credits future momentum immediately.
 
-**Why.** In multi-epoch training, an example that the network has memorized stops producing a learning signal, even though nothing that predicts it from the *other* data has been learned. EDL removes the example's own echo before asking it what to teach. In the kernel regime this is exactly gradient descent with the tangent kernel's diagonal reduced by α. It is stable for α < λ_min of the normalized NTK.
+**Why.** Memorizing an example can weaken its training signal before the network learns a shared rule. EDL tests whether discounting the example's own gradient history helps. For scalar fixed features, squared loss and gradient flow without momentum or decay, discounted residuals evolve under K − α·diag(K). The [literature review and derivations](docs/21_novelty.md) explain the stability assumptions, the connection to sharpness-aware training and the limits of the novelty claim.
 
 **What was found.**
 - **Grokking.** On modular addition, pre-registered and run on fresh seeds, EDL reaches high test accuracy in fewer optimizer steps than the strongest tuned baseline (SGD + label smoothing). Per-seed step ratios:
@@ -14,7 +14,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 
   Those pre-registered speed-ups count optimizer steps. In a later [repeated timing study](docs/09_repeat.md) on 20% modular addition, one-block EDL saved a median 34.7% in time and 42.7% in modeled arithmetic across eight new seeds against the fastest eligible analytic SGD schedule per seed.
   - [Four-seed replication on other operations](docs/16_operations.md) found earlier sustained 99% accuracy for full EDL than both plain and smoothed SGD in 24/24 comparisons across multiplication, subtraction and sum of squares. One-block EDL passed five of six settings. The comparison measured updates. The same architecture, modulus and random ordered-pair split limit the scope of the result.
-- **Mechanism.** The gain needs the example's own echo; subtracting another example's echo does nothing.
+- **Mechanism.** Permuting the histories across examples disrupted the modular gain. The [literature review](docs/21_novelty.md) identifies controls needed to separate the value of accumulated history from the direction of the current example's gradient.
   - [Validation gradient probes](docs/12_alignment.md) found that ordinary training gradients strongly opposed generalization during the modular addition window. EDL reduced that conflict on eight fresh seeds. On MNIST, gradients already aligned with validation on average and EDL slightly weakened their direction despite small immediate loss gains.
   - [Component ablations](docs/13_components.md) found that keeping just the perpendicular correction reached and retained 99% on all 16 modular seeds. Parallel-only training collapsed. Neither isolated component reliably recovered B1's smaller learning gain on early 10k MNIST. The ablations measure learning, with extra work to obtain both gradients.
   - [Direction controls](docs/14_directions.md) found that perpendicular-only EDL beat conventional training, random perpendicular corrections of the same length and gradients scaled to the same total length on all 16 fresh addition seeds. It saved a median 52.36% of updates against random corrections and 51.06% against scaled gradients on common hits. None of four MNIST settings showed a consistent advantage.
@@ -61,6 +61,7 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/18_instability.md](docs/18_instability.md) | Transformer layer ablations, weight swaps and delayed numerical failures. |
 | [docs/19_limits.md](docs/19_limits.md) | Adaptive layer limits versus a global discount matched on every update. |
 | [docs/20_forecast.md](docs/20_forecast.md) | Training-only gradient forecasts of B1 gains, simpler baselines and a fresh ranking check. |
+| [docs/21_novelty.md](docs/21_novelty.md) | Literature review, mathematical connections, publication claims and proposed controls. [Search record](docs/21_search_record.md). |
 
 ## Code
 
