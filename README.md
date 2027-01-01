@@ -1,5 +1,9 @@
 # Echo-discounted learning (EDL)
 
+**Research draft, 1 January 2027** · [PDF](output/pdf/edl.pdf) · [Editable manuscript](paper/edl.md) · [Final comparison](docs/24_comparison.md) · [Reproduction](docs/04_code_and_results_guide.md#26-plan-27-final-comparison-and-manuscript)
+
+On addition modulo 97 with both operand orders in the same partition, full EDL reached sustained 99% validation accuracy on 5/8 seeds. Three retained 99% on validation and test. None of eleven other methods qualified. Both planned criteria failed. Full EDL led by validation accuracy at 1,000 updates but cost substantially more time and memory. The earlier one-block timing advantage below applies to random ordered-pair splits.
+
 A credit-assignment rule in which each training example's gradient is evaluated at the parameters minus a fraction α of that example's *own* accumulated past influence:
 
   g̃_i = ∇ℓ_i(θ − α·u_i),   with u_i a decayed history of example i's gradient contributions. Under momentum, the implementation credits future momentum immediately.
@@ -63,6 +67,8 @@ A credit-assignment rule in which each training example's gradient is evaluated 
 | [docs/20_forecast.md](docs/20_forecast.md) | Training-only gradient forecasts of B1 gains, simpler baselines and a fresh ranking check. |
 | [docs/21_novelty.md](docs/21_novelty.md) | Literature review, mathematical connections, publication claims and proposed controls. [Search record](docs/21_search_record.md). |
 | [docs/22_redundancy.md](docs/22_redundancy.md) | Source identity, predictive information and echo centering. Includes a copy-splitting proof, counterexamples and prior art. Research proposal only. |
+| [docs/23_gate_return.md](docs/23_gate_return.md) | Exploratory gate interventions outside the manuscript. |
+| [docs/24_comparison.md](docs/24_comparison.md) | Final grouped comparison, development choices, decisions, failure cases and measurement limits. |
 
 ## Code
 

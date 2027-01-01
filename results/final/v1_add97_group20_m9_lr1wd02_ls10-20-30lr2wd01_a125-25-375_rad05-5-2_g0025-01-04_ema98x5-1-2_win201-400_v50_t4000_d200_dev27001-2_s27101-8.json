@@ -1,0 +1,620 @@
+{
+  "chosen": {
+    "SGD": 0.0,
+    "full": 0.25,
+    "SAM": 2.0,
+    "individual": 0.05,
+    "shared": 2.0,
+    "previous": 0.04,
+    "fresh": 0.01,
+    "EMA": 2.0,
+    "LS": 0.2,
+    "LS400": 0.3,
+    "B1": 0.25,
+    "exact400": 0.25
+  },
+  "methods": {
+    "SGD": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 1.0812,
+        "TF1000": 2.0806
+      },
+      "final_val": 10.0,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 89.9116,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "full": {
+      "success": 3,
+      "hits": 5,
+      "success_pct_ci95": [
+        13.68,
+        69.43
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 2255.5,
+        "time1000": 24.691,
+        "TF1000": 4.4603
+      },
+      "final_val": 3727.5,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 1393.7012,
+      "retained": {
+        "hit": 2500,
+        "lag": 2400,
+        "time": 61.6792,
+        "TF": 11.1509,
+        "test": 3735
+      }
+    },
+    "SAM": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 2.1984,
+        "TF1000": 4.1204
+      },
+      "final_val": 158.0,
+      "failures": 0,
+      "fit": 100.0,
+      "fitted": 8,
+      "peak_MiB": 90.6587,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "individual": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 2.0777,
+        "TF1000": 3.4508
+      },
+      "final_val": 72.0,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 97.7217,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "shared": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 1.6385,
+        "TF1000": 2.0806
+      },
+      "final_val": 78.5,
+      "failures": 0,
+      "fit": 100.0,
+      "fitted": 8,
+      "peak_MiB": 90.6587,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "previous": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 7.0,
+        "time1000": 1.4376,
+        "TF1000": 2.0909
+      },
+      "final_val": 1895.0,
+      "failures": 0,
+      "fit": 1825.0,
+      "fitted": 8,
+      "peak_MiB": 108.0596,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "fresh": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 1.6274,
+        "TF1000": 3.4508
+      },
+      "final_val": 57.5,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 97.7217,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "EMA": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 1.2466,
+        "TF1000": 2.0806
+      },
+      "final_val": 3.0,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 90.6582,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "LS": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 1.0,
+        "time1000": 1.0913,
+        "TF1000": 2.0806
+      },
+      "final_val": 2433.5,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 89.9116,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "LS400": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 0.0,
+        "time1000": 1.0823,
+        "TF1000": 2.0806
+      },
+      "final_val": 889.0,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 89.9116,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "B1": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 60.5,
+        "time1000": 1.183,
+        "TF1000": 2.0827
+      },
+      "final_val": 2887.0,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 111.5269,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    },
+    "exact400": {
+      "success": 0,
+      "hits": 0,
+      "success_pct_ci95": [
+        0.0,
+        32.44
+      ],
+      "at1000": {
+        "n": 8,
+        "val1000": 70.0,
+        "time1000": 5.7749,
+        "TF1000": 2.5565
+      },
+      "final_val": 3023.5,
+      "failures": 0,
+      "fit": 50.0,
+      "fitted": 8,
+      "peak_MiB": 1393.8003,
+      "retained": {
+        "hit": null,
+        "lag": null,
+        "time": null,
+        "TF": null,
+        "test": null
+      }
+    }
+  },
+  "pairs": {
+    "full vs SGD": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs SAM": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs individual": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs shared": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs previous": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs fresh": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs EMA": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs LS": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs LS400": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs B1": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "full vs exact400": {
+      "common": [],
+      "material": [
+        27101,
+        27105,
+        27107
+      ],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs SGD": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs full": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs SAM": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs individual": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs shared": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs previous": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs fresh": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs EMA": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs LS": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs LS400": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    },
+    "B1 vs exact400": {
+      "common": [],
+      "material": [],
+      "efficient": [],
+      "saved": {
+        "hit": null,
+        "time": null,
+        "TF": null,
+        "peak_MiB": null
+      }
+    }
+  },
+  "history": false,
+  "efficiency": false
+}

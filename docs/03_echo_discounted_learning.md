@@ -288,6 +288,10 @@ Before enabling B1, six features of ordinary per-example training gradients pred
 
 ---
 
+### 8.24 Grouped modular addition (2027-01-01)
+
+[Final comparison](24_comparison.md). Keeping operand reversals together, full EDL qualified on five of eight confirmation seeds and retained 99% validation and test on three. No other method qualified. Both planned criteria failed. Earlier B1 timing savings apply to the original split and comparison set. See the [manuscript](../paper/edl.md) for the grouped results and resource costs.
+
 ## 9. Corrections and previously unreported results (added 2026-11-28)
 
 ### 9.1 Corrections

@@ -26,6 +26,9 @@ Contents:
 21. [Plan 21 transformer instability](#21-plan-21-transformer-instability)
 22. [Plan 22 adaptive echo limits](#22-plan-22-adaptive-echo-limits)
 23. [Plan 23 gradient forecasts](#23-plan-23-gradient-forecasts)
+24. [Plan 25 redundancy checks](#24-plan-25-redundancy-checks)
+25. [Plan 26 peer gate probe](#25-plan-26-peer-gate-probe)
+26. [Plan 27 final comparison and manuscript](#26-plan-27-final-comparison-and-manuscript)
 
 ---
 
@@ -654,3 +657,29 @@ python -B experiments/probe_gate_return.py --track
 ```
 
 The [32-source report](../results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_first32_allpeers_s0_cpu2_fp32.json) reads the most recent update. The [eight-source follow-up](../results/gate_probe/v1_add97_f20_d128_h512_lr1_wd02_m9_B1a25_u201-400_t225-300-399_momentum_first8_allpeers_s0_cpu2_fp32.json) also tracks momentum, decay and cyclic reassignments. Filenames encode addition modulo 97, 20% training, embedding and hidden widths, learning rate, weight decay, momentum, B1 discount, active updates, readout times, source subset, all peers, seed, CPU threads and precision. Data are generated locally. Both commands check contractions against explicit matrices for the first source at the checkpoints. Neither command evaluates test performance.
+
+
+## 26. Plan 27 final comparison and manuscript
+
+[Protocol and outcomes](24_comparison.md) · [Editable manuscript](../paper/edl.md) · [PDF](../output/pdf/edl.pdf)
+
+Run from the repository root. The analysis reads the existing records and needs no GPU. Use the replay tag for a new CUDA run. The trainer and exporter refuse to overwrite existing records.
+
+```powershell
+python -B experiments/test_final_compare.py
+python -B experiments/analyze_final.py
+$env:CUBLAS_WORKSPACE_CONFIG = ':4096:8'
+python -B experiments/final_compare.py --tag replay1
+python -B experiments/analyze_final.py --tag replay1 --export
+```
+
+* [final_compare.py](../experiments/final_compare.py) builds grouped splits, checks analytic gradients against a dense FP64 autograd reference on CUDA, warms the kernels, runs the development grid, locks the choices, then runs confirmation. It imports the existing model, analytic SGD and B1 implementations. The full-history implementation stores positive displacements directly. The trainer sets deterministic PyTorch algorithms. The initial run used one CPU thread, Windows, PyTorch 2.14.0+cu130, FP32 with highest matmul precision and an RTX 5060 Laptop GPU.
+* [test_final_compare.py](../experiments/test_final_compare.py) checks partition independence under reversal, agreement with the original full and one-block updates, selection, misses, margins, retention, and arithmetic on CPU. [analyze_final.py](../experiments/analyze_final.py) reconstructs outcomes from integer counts, verifies the development choices and paired coverage, and computes seed-level statistics. Run with assertions enabled.
+* [results/final/](../results/final/) uses a common versioned filename. The stem encodes addition modulo 97, grouped 20% training, momentum, rates and decay, label smoothing grid, discount grid, normalized radii, unnormalized scales, EMA decay and gains, active window, check interval, deadline, retention delay, and both seed ranges. The header gives exact values, protocol text, simulator checks and the training script digest. The optional tag follows the last seed. The JSONL holds the header, 56 development runs, locked selection, 96 confirmation runs and completion timestamp. Each run records all scheduled checks including peak allocated bytes and cumulative modeled tera-operations. Missing test counts indicate development, failure or no hit. The CSV has one row per run. The JSON summarizes retained runs, conditional paired savings in percent and decision counts. A positive saving favors the left method.
+* [paper/figure.py](../paper/figure.py) produces [grouped.png](../paper/grouped.png) from the original CSV. [paper/render.py](../paper/render.py) converts the manually edited Markdown, figure and page breaks to the research PDF using ReportLab and Matplotlib's DejaVu fonts. Both commands replace only the corresponding derived output. The manuscript is a dated account of the original run. Replays do not automatically replace its results.
+
+```powershell
+python -m pip install matplotlib reportlab
+python -B paper/figure.py
+python -B paper/render.py
+```

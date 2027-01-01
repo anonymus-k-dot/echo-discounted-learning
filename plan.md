@@ -15,7 +15,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2026-12-30)
+## Current status (as of 2027-01-01)
 
 | | |
 |---|---|
@@ -23,11 +23,11 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | **Latest theory** | [Plan 25](docs/22_redundancy.md). Source pooling preserves the full-batch trajectory under weight-preserving copy splits. Centering cancels common histories but can leave biased predictions and unstable echoes. No change to the training algorithm. |
 | **Latest diagnostic** | [Plan 26](docs/23_gate_return.md). A source's history changed peer ReLU gates in a fixed B1 replay. The immediate response was small. Accumulating responses without feedback produced a large opposing signal. Training benefit is unknown. |
 | **Last forecast experiment** | 2026-12-30. [Gradient forecasts](docs/20_forecast.md). Gradient geometry distinguished broad settings but failed both predictive criteria. The simpler setting lookup performed better. |
-| **Paper scope** | [Literature review](docs/21_novelty.md) and [search record](docs/21_search_record.md). The candidate contribution is persistent, unnormalized, example-specific perturbations and their one-block approximation for modular grokking. Direct comparisons against 1-SAM and history controls remain open. |
+| **Paper scope** | [Direct comparisons](docs/24_comparison.md) show higher validation accuracy per update on grouped addition. Neither the reliability nor the B1 efficiency criterion passed. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
-| **Write-up** | The draft and evidence checklist in `blog/` were tracked in commit `ec337d1`. They predate Plan 8. |
-| **Running jobs** | None. No job, server or scheduled task belongs to this project. |
+| **Write-up** | [Eight-page draft](output/pdf/edl.pdf) and [editable source](paper/edl.md). The blog predates the comparative study. |
+| **Running jobs** | None. Plan 27 is complete. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
@@ -506,13 +506,31 @@ Details are in `docs/03` §8.
 
 ---
 
+### Plan 27 — Final comparison and first manuscript (2027-01-01)
+
+**Question.** Does full EDL generalize earlier than current, previous or shared gradient perturbations under a common optimizer? Does the established B1 schedule save elapsed time and matrix arithmetic at equal quality? Write the paper regardless of the answer. No new variants.
+
+**Fixed design before training.** Addition mod 97. Allocate entire unordered pairs to train, validation or test, including reversed inputs in the same partition. Randomly assign 19/38/40 diagonals and 931/1863/1862 off-diagonal pairs respectively (1,881/3,764/3,764 ordered examples). Shared 128-dimensional embeddings, concatenation, 512 ReLUs, full batch, analytic gradients, FP32 CUDA, momentum .9, learning rate 1 and decoupled decay .02. Match initial tensors and splits within seed. Use two development seeds 27001–2, then eight untouched seeds 27101–8 with rotating method order. One timing per arm per seed. No post-selection changes.
+
+**Arms.** Continuous plain SGD, full EDL (alpha .125/.25/.375), SAM and 1-SAM (Euclidean radius .05/.5/2 each), shared history (unit direction of sum of earlier mean shifted gradients decayed by .98, same radius grid), previous shifted sample gradient only and fresh unnormalized sample gradient (scale .0025/.01/.04 each), Grokfast-style zero-initialized EMA (.98, gain .5/1/2), smoothed SGD (rate 2, decay .01, smoothing .1/.2/.3). Also run the fixed B1 schedule of Plan 12 and its LS400 control. Compare compressed and exact histories over the same window by including full EDL at .25 in place of B1 for updates 201–400. Continuous and windowed comparisons are separate.
+
+**Selection and endpoints.** Score unshifted weights every 50 updates. Target third consecutive validation accuracy >=99% by 4,000, confirmed after 200 more updates with >=99% validation and (confirmation only) test. All arms eligible from update 50. Keep misses, failed retention and numerical failures. Within each grid maximize development successes, then minimize sum of target steps (miss = 4,050), then maximize mean final validation accuracy (numerical failure = zero), then prefer first listed. No test access for selection. Save train fit (first >=99%), validation curves, synchronized elapsed time including checks and state initialization, peak allocated memory and counted matrix operations including evaluation, excluding final test for the primary endpoint.
+
+**Decision.** On a seed, full EDL wins materially if successful and the comparator fails or needs at least 1.10 times its updates. Require at least 7/8 such wins against *each* of SAM, 1-SAM, fresh, previous and shared for a strong history result. Otherwise narrow the claim and name competitive methods. This descriptive rule does not establish necessity or statistical equivalence. For efficiency require B1 success and strictly less time and modeled matrix work than LS400 on at least 7/8 paired successes out of eight. Report exact-window comparisons separately. Report failures, individual results and paired seed bootstrap intervals on joint successes only. Freeze the protocol in the run metadata. Stop after these comparisons and prepare an evidence-linked manuscript.
+
+---
+
+**Outcome (2027-01-01).** [Plan 27 results](docs/24_comparison.md) · [Evidence](results/final/) · [Draft](paper/edl.md). Completed 56 development and 96 confirmation runs. Full EDL qualified on 5/8 seeds and retained 3/8. No other method qualified. Both criteria failed. No paired equal-quality cost estimate exists. The 1,000-update and Wilson summaries were added during confirmation for description only. No further experiments are scheduled.
+
 ## Open work, in priority order
 
-**Next for novelty.** [Check the one-update intervention](docs/23_gate_return.md#5-cost-and-a-finite-decision) against explicit matrices, matched scaling, wrong assignment and fresh perturbation. Count gate search cost. Avoid carrying the uncontrolled accumulated response into training.
+**Paper review.** Verify authorship and contributions, choose a venue and apply its formatting and disclosure requirements. Refresh the related-work search including the unresolved GCAM lead before any priority claim. Keep the negative decisions and conditional nature of the original timing evidence visible.
+
+**Deferred research.** The remaining ideas below are outside the manuscript. [Check the one-update intervention](docs/23_gate_return.md#5-cost-and-a-finite-decision) against explicit matrices, matched scaling, wrong assignment and fresh perturbation if that direction is reopened.
 
 **Shelved.** [Redundancy and centering](docs/22_redundancy.md#5-decision-for-the-existing-project) lack a strong novelty case. The modular generator has no repeated ordered inputs.
 
-**Next for the paper.** [Separate the value of example-specific history from fresh, one-step and shared perturbations](docs/21_novelty.md#7-the-experiment-that-changes-the-novelty-verdict). Include SAM with decay and 1-SAM, measure B1 separately and refresh the search before submission, especially the unresolved GCAM lead. General-purpose extensions are outside this manuscript.
+**History controls.** Plan 27 tested tuned scales and radii. The per-sample norm-matched shadow diagnostic in [the literature review](docs/21_novelty.md#7-the-experiment-that-changes-the-novelty-verdict) remains untested. The manuscript makes no claim of necessity.
 
 **Next for prediction.** Test whether changes in training gradients over multiple ordinary checkpoints predict continuous paired update savings within a setting. Use the [Experiment 15](docs/20_forecast.md) setting lookup as a benchmark and reserve fresh seeds.
 
