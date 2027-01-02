@@ -27,7 +27,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | [Author versions and upload guide](output/submission/README.md). Both the [preprint](output/submission/arxiv/main.pdf) and [journal manuscript](output/submission/journal/main.pdf) preserve the negative decisions. The [original anonymous draft](output/pdf/edl.pdf) remains available. |
-| **Running jobs** | None. Plan 30 is complete. |
+| **Running jobs** | None. Plan 31 is complete. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
@@ -543,6 +543,14 @@ Update the author copies and cover letter, rebuild both source archives and PDFs
 Use one sentence for the AI disclosure. Rebuild both manuscripts and check the source archives and submission kit against the revised text. Leave the research and other sections unchanged.
 
 **Outcome.** Only Section 4.4 changed in each manuscript. Verified the text and layout in both nine-page PDFs, the two source archives and all 14 files in the [submission kit](output/EDL-submission-kit.zip).
+
+---
+
+### Plan 31 — Revise the two manuscripts for clarity (2027-01-02)
+
+Rewrite the arXiv and journal papers in a natural single-author voice, preserving the research record. Rebuild and review the PDFs and upload files. Compare the equations, tables, plotted data, protocol, disclosures and references with the previous versions. No new training or submission.
+
+**Outcome.** Both [arXiv](output/submission/arxiv/main.pdf) and [journal](output/submission/journal/main.pdf) copies now explain the experiments in the first person. Checked both ten-page PDFs, metadata and [submission kit](output/EDL-submission-kit.zip). Equations, tables, figures, references, disclosures and the experiment supplement match the previous copies. The discussion draws on recorded seeds 27103 and 27105. No new training or submission.
 
 ---
 

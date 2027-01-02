@@ -22,4 +22,4 @@ The two manuscripts report the same experiment. Each folder has an editable LaTe
 
 ## Verification
 
-Both source archives were compiled locally with Tectonic in untrusted mode. The proof PDFs each have nine pages. All six tests and the scoring script ran from a clean extraction of the supplement. The publisher and arXiv may use different TeX installations. No upload, license grant, payment or submission has been made.
+Both source archives were compiled locally with Tectonic in untrusted mode. The proof PDFs each have ten pages. All six tests and the scoring script ran from a clean extraction of the supplement. The publisher and arXiv may use different TeX installations. No upload, license grant, payment or submission has been made.

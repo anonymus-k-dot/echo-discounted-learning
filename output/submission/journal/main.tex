@@ -28,77 +28,81 @@ Corresponding author: \href{mailto:skmdnavabalisha@gmail.com}{\texttt{skmdnavaba
 \end{center}
 
 \section*{Abstract}
-\noindent\textbf{Purpose.} A network can memorize training examples long before it learns a rule that generalizes. This study asks whether a separate gradient history for each example helps a network generalize to unseen operand pairs in modular addition.
+\noindent\textbf{Purpose.} A network can memorize sums long before it learns to add unfamiliar pairs of numbers. I asked whether keeping a history of each training example's gradients could help the network generalize sooner.
 
-\noindent\textbf{Methods.} Echo-discounted learning (EDL) evaluates each gradient at weights shifted by a decayed sum of that example's earlier gradients. Twelve training rules were compared on addition modulo 97 using a shared-embedding neural network. Both orders of each operand pair were assigned to the same partition. Two development seeds determined the settings for eight paired confirmation seeds.
+\noindent\textbf{Methods.} Echo-discounted learning (EDL) shifts the weights by a decayed sum of an example's past gradients before computing its next gradient. I compared twelve training rules on addition modulo 97 using a network with shared embeddings. I kept both orders of each operand pair in the same split, chose settings on two development seeds and tested them on eight new seeds.
 
-\noindent\textbf{Results.} Full EDL reached three consecutive 99\% validation checks on five seeds. Three retained at least 99\% accuracy on validation and test 200 updates later. No comparator qualified. At 1,000 updates, full EDL achieved 59.92\% median validation accuracy, compared with 1.86\% for the strongest alternative at that checkpoint. Median elapsed time was 24.69 seconds for full EDL and 1.08 seconds for ordinary gradient descent.
+\noindent\textbf{Results.} Only full EDL reached 99\% validation accuracy on three consecutive checks. Five runs reached this target, and three still scored at least 99\% on both validation and test data 200 updates later. After 1,000 updates, median validation accuracy was 59.92\% for full EDL and 1.86\% for the next best method. Those updates took a median of 24.69 seconds with full EDL and 1.08 seconds with ordinary gradient descent.
 
-\noindent\textbf{Conclusion.} Full EDL improved validation accuracy per update in this setting. Neither the prespecified reliability criterion nor the compressed method's efficiency criterion was met. The study could not establish a speedup at equal accuracy.
+\noindent\textbf{Conclusion.} Full EDL improved early validation accuracy but fell short of the prespecified reliability criterion. The compressed version also missed its efficiency criterion. Whether EDL saves time at equal accuracy remains open.
 
 \noindent\textbf{Keywords.} Delayed generalization, grokking, gradient history, neural network optimization, modular arithmetic
 \section{Introduction}
 
-In modular addition, a neural network can memorize the training pairs long before it predicts unseen sums. Power et al.\ called this delayed generalization \emph{grokking} (\preprint{2201.02177}). The gap raises a practical question. Once a network fits an example, can the history of that example's gradients still help the network learn the rule?
+In my experiments on modular addition, ordinary gradient descent and echo-discounted learning (EDL) both took a median of 50 updates to reach 99\% training accuracy. Judging by that measure alone, I would have concluded that the two methods learned equally quickly. Their predictions on unseen pairs told a different story. A network can memorize its training set long before it learns the underlying rule, a delay Power et al.\ called \emph{grokking} (\preprint{2201.02177}).
 
-Echo-discounted learning (EDL) evaluates each example at weights shifted against a fraction of the descent contributions attributed to that example. The intuition is that an example can partly suppress its own learning signal. A competing explanation is simpler. A fresh perturbation might supply an equally useful change in gradient direction without storing a history.
+I wanted to understand what a network can still learn from an example it already gets right. The loss on that example may be small because the network has learned a useful rule, or because it has memorized that particular answer. In EDL, I try to recover some of the learning signal by partially reversing the updates attributed to the example when computing its next gradient.
 
-This study compares the full recurrence with fresh, one-step and shared perturbations. It also tests a compressed intervention lasting 200 updates. These are separate questions because a method can require fewer updates and still cost more to run.
+Why keep a history at all? A small shift in the weights might give a more useful gradient even if the shift depends only on the current example. I therefore compared EDL with methods that use the current gradient, the previous gradient, or a history shared across examples. I also tested a compressed history over 200 updates to see whether a reduction in updates could offset the extra cost of each one.
 
-The evaluation keeps both operand orders together. An ordered-pair split can place $(a,b)$ in training and $(b,a)$ in testing. A network that concatenates two embeddings has no architectural guarantee of commutativity, but the reversed pair has the same label. Holding both orders out together removes that route to a familiar target. The primary comparison concerns one architecture and one modulus.
+One complication is that $(a,b)$ and $(b,a)$ have the same sum. Concatenating operand embeddings does not guarantee commutativity, but a random split can still expose the reverse of a test pair during training. I kept both orders together and limited the main comparison to one architecture and one modulus.
 
 \section{Related work}
 
-Mechanistic studies trace the emergence of modular computation in trained networks \cite{nanda}. Theory for modular addition also distinguishes early kernel-like behavior from later feature learning under specific model assumptions \cite{mohamadi}. Here the intervention changes the optimizer. A fixed-feature calculation below illustrates one possible instability, without predicting when a multilayer perceptron will generalize.
+Nanda et al.\ \cite{nanda} traced how a network learns to compute modular sums. Mohamadi et al.\ \cite{mohamadi} studied how learning can move from an early regime that resembles a kernel method to a later one in which the features change. My question concerns the optimizer. Can the way it uses past gradients affect how soon a network generalizes? The fixed-feature calculation in Section~3.2 helps explain one way EDL can become unstable, but its assumptions are too restrictive to predict when a multilayer perceptron will generalize.
 
-Sharpness-aware minimization (SAM) evaluates gradients at perturbed parameters \cite{foret}. Perturbations may be local to small groups or even individual examples \cite{andriushchenko,baek}. In 1-SAM, each example supplies its current direction. Harwani reports accelerated modular generalization with SAM and weight decay in transformers (\preprint{2610.11206}). These precedents motivate testing the value of persistent state separately from the use of perturbed weights.
+The closest comparison is with sharpness-aware minimization (SAM), which evaluates gradients at perturbed weights \cite{foret}. The perturbation can be specific to a small group or to a single example \cite{andriushchenko,baek}. In particular, 1-SAM uses the current gradient of each example to choose a direction. EDL keeps a running sum of that example's gradients instead. Harwani reports that SAM with weight decay can accelerate generalization on modular tasks in transformers (\preprint{2610.11206}). This makes it important to ask how much the history adds to the perturbation itself.
 
-DP-SAT-Momentum constructs a shared ascent direction from previous perturbed gradients within a private training method \cite{park}. Grokfast amplifies slowly varying components of aggregate gradients (Lee et al., \preprint{2405.20233}). SAGA stores individual derivatives for variance reduction \cite{saga}. EDL uses an unnormalized decayed sum of shifted gradients for each example to choose its next evaluation point. Its ingredients have precedents. The empirical question concerns their combination.
+Several methods already use gradient history. In private training, DP-SAT-Momentum uses earlier perturbed gradients to choose a shared ascent direction \cite{park}. Grokfast amplifies the slowly varying part of the aggregate gradient (Lee et al., \preprint{2405.20233}). SAGA keeps derivatives for individual examples to reduce variance \cite{saga}. In EDL, each example has its own decayed sum of gradients evaluated at shifted weights. Both the length and the direction of that sum determine where the next gradient is evaluated.
 
 \section{Method}
 
 \subsection{A persistent displacement for each example}
-Let $N$ denote the number of examples, $\theta_t$ the shared weights, $\ell_i$ the loss on example $i$, $p_{i,t}$ its displacement and $m_t$ the shared momentum. Set $p_{i,0}=0$ and $m_0=0$. For learning rate $\eta$, momentum coefficient $\mu<1$, decoupled decay $\lambda$ and discount $\alpha$, set $q=1-\eta\lambda$ and $h=\alpha\eta/[N(1-\mu)]$. Each full-batch update uses
+All $N$ training examples share the same weights $\theta_t$ and momentum $m_t$. Each example $i$ has a loss $\ell_i$ and its own displacement $p_{i,t}$. I initialize $p_{i,0}=0$ and $m_0=0$. For learning rate $\eta$, momentum coefficient $\mu<1$, decoupled decay $\lambda$ and discount $\alpha$, write $q=1-\eta\lambda$ and $h=\alpha\eta/[N(1-\mu)]$. One full-batch update takes the form
 \begin{align}
  g_{i,t} &= \nabla\ell_i(\theta_t+p_{i,t}), \label{eq:g}\\
  m_{t+1} &= \mu m_t + N^{-1}\sum_{i=1}^N g_{i,t},\\
  \theta_{t+1} &= q\theta_t-\eta m_{t+1}, \qquad
  p_{i,t+1}=qp_{i,t}+hg_{i,t}. \label{eq:step}
 \end{align}
-All gradients use the old state. The displacement adds a gradient because the corresponding contribution to descent points in the opposite direction. The multiplier $1/(1-\mu)$ anticipates a momentum tail. At $\mu=0.9$ it credits ten times the immediate contribution at insertion. The displacement cannot recover the weights that retraining without the example would have produced. Inference uses $\theta_t$ alone.
+The plus sign in the update for $p_{i,t+1}$ follows from the direction of descent. The shared weights move against the gradient, so discounting part of that move shifts the evaluation point along the gradient. Both updates use gradients computed before either state changes.
+
+The factor $1/(1-\mu)$ accounts in advance for the contribution a gradient would make through momentum. At $\mu=0.9$, the history immediately credits ten times the first contribution. This is an approximation to the effect of past updates. Removing an example and retraining would also change the gradients of other examples, which this calculation cannot recover. At inference time the network uses $\theta_t$ alone.
 
 \subsection{Descent, ascent and a stability limit}
-For $h>0$ consider
+A useful way to understand the two updates is to ask what each one does to the same function. For $h>0$, consider
 \begin{equation}
  F(\theta,p)=\frac1N\sum_{i=1}^N
  \left[\ell_i(\theta+p_i)-\frac{1-q}{2h}\|p_i\|_2^2\right].
 \end{equation}
-Then $\nabla_\theta F=N^{-1}\sum_i g_i$ and $Nh\nabla_{p_i}F=hg_i-(1-q)p_i$. Equations~\eqref{eq:g}--\eqref{eq:step} therefore perform momentum descent with decoupled decay in the shared weights and simultaneous gradient ascent in each displacement. The inner problem can be nonconcave. This identity implies neither exact maximization nor convergence.
+Differentiating gives $\nabla_\theta F=N^{-1}\sum_i g_i$ and $Nh\nabla_{p_i}F=hg_i-(1-q)p_i$. In Eqs.~\eqref{eq:g}--\eqref{eq:step}, the shared weights take a momentum descent step with decoupled decay while each displacement takes an ascent step. The inner problem can be nonconcave. A single ascent step need not find a maximum, and this interpretation gives no convergence guarantee.
 
-Consider a linear predictor with fixed feature vectors $x_i$, scalar targets $y_i$, loss $r_i^2/2$, and residuals $r_i=x_i^\top(\theta+p_i)-y_i$. Without momentum or decay, substitution gives
+To see how the discount can destabilize learning, consider a linear predictor with fixed feature vectors $x_i$, scalar targets $y_i$ and squared loss $r_i^2/2$, where $r_i=x_i^\top(\theta+p_i)-y_i$. With momentum and decay set to zero, substituting the updates into the residual gives
 \begin{equation}
  r_{t+1}=\left[I-\frac{\eta}{N}(K-\alpha D)\right]r_t,\qquad
  K_{ij}=x_i^\top x_j,\qquad D=\operatorname{diag}(K_{11},\ldots,K_{NN}).
 \end{equation}
-For positive diagonal entries, congruence by $D^{-1/2}$ shows that $K-\alpha D$ is positive definite precisely when $\alpha<\lambda_{\min}(D^{-1/2}KD^{-1/2})$. A negative eigenvalue gives an expanding direction for positive $\eta$. Even in the positive definite case, contraction requires $\eta<2N/\lambda_{\max}(K-\alpha D)$. The experiments use moving features, cross-entropy, momentum and decay, outside this calculation.
+The discount changes only the diagonal of the Gram matrix in this recurrence. If every diagonal entry is positive, congruence by $D^{-1/2}$ shows that $K-\alpha D$ is positive definite precisely when $\alpha<\lambda_{\min}(D^{-1/2}KD^{-1/2})$. A negative eigenvalue makes the corresponding residual component grow for positive $\eta$. Even in the positive definite case, contraction requires $\eta<2N/\lambda_{\max}(K-\alpha D)$. The network in the experiments learns its features and uses cross-entropy, momentum and decay, so this bound cannot set its discount.
 
 \subsection{One-block compression}
-At an affine layer let $z_s$ be one example's input and $\delta_s$ its output derivative at update $s$. Suppress the example index and consider its history over a window starting at $s_0$. At update $t>s_0$, write $w_s=q^{t-1-s}$ for $s_0\le s<t$. Full EDL and the one-block approximation (B1) use, respectively,
+Full EDL stores a matrix for every example at each affine layer. To reduce the memory cost, I used the fact that a single example's weight gradient is an outer product. Let $z_s$ be its input to the layer and $\delta_s$ the loss derivative with respect to the layer output at update $s$. For a window beginning at $s_0$ and an update $t>s_0$, write $w_s=q^{t-1-s}$ for $s_0\le s<t$. The full displacement $P_t$ and its one-block approximation (B1), $\widehat P_t$, are
 \begin{equation}
  P_t=h\sum_s w_s\delta_s z_s^\top,\qquad
  \widehat P_t=h\left(\sum_s w_s\delta_s\right)
           \left(\frac{\sum_s w_s z_s}{\sum_s w_s}\right)^\top.
 \end{equation}
-The window begins with zero displacement. B1 stores two vectors in place of each matrix. It omits a term proportional to the weighted cross-covariance. The bias and embedding histories retain their exact recurrences along the approximate trajectory. Contributions to the same embedding row are summed when the operands coincide.
+B1 first averages the inputs and sums the derivatives, using the same decay weights for both. It can then store just two vectors per matrix. The price of averaging is that B1 drops a term proportional to the weighted cross-covariance between inputs and derivatives. Both methods start the window with zero displacement. B1 keeps the exact bias and embedding recurrences along its own training trajectory. When both operands use the same embedding row, their contributions add.
 
 \section{Paired evaluation}
 \subsection{Data and model}
-The dataset contains all 9,409 ordered additions modulo 97. The split shuffles the 97 diagonal cases separately from the 4,656 unordered off-diagonal pairs. Training, validation and testing receive 19, 38 and 40 diagonal cases and 931, 1,863 and 1,862 complete pairs, respectively. The resulting sizes are 1,881, 3,764 and 3,764. Every method within a seed starts with identical tensors and data partitions.
+I generated all 9,409 ordered pairs for addition modulo 97. Keeping the two orders together gives 4,656 groups of two and 97 single pairs of the form $(a,a)$. I shuffled these two lists separately. The training, validation and test sets received 931, 1,863 and 1,862 groups of two, along with 19, 38 and 40 single pairs, respectively. This gave 1,881 training examples and 3,764 examples in each held-out set. For a given seed, every method started with identical weights and the same split.
 
-Each operand indexes the same 128-dimensional embedding table initialized with independent standard normal entries. A fully connected layer maps the concatenated embeddings to 512 rectified linear units. A linear readout supplies 97 logits. Training minimizes full-batch cross-entropy with momentum 0.9. The implementation uses the stochastic gradient descent (SGD) update with the full dataset as one batch. The default learning rate is 1 with decay 0.02. Label-smoothed updates use rate 2 and decay 0.01. Both settings give $q=0.98$.
+The network looks up both operands in a shared table of 128-dimensional embeddings initialized with independent standard normal entries. It concatenates the embeddings, passes them through a fully connected layer with 512 rectified linear units and produces 97 logits with a linear readout.
+
+I trained the network on cross-entropy using the stochastic gradient descent (SGD) update with the entire training set as one batch and momentum 0.9. Ordinary updates used a learning rate of 1 and decay of 0.02. With label smoothing I used a learning rate of 2 and decay of 0.01. Both choices give $q=0.98$.
 
 \subsection{Comparisons}
-Table~\ref{tab:arms} lists the nine continuous methods. Normalization acts on the whole parameter vector, including embeddings and biases, with a denominator floor of $10^{-12}$. The shared history decays by 0.98. The exponential moving average (EMA) starts at zero and adds 0.02 times the current mean gradient after multiplying the previous average by 0.98. Shared and EMA adapt prior ideas to a common optimizer without privacy operations or adaptive preconditioning.
+I first compared nine methods that use the same rule throughout training (Table~\ref{tab:arms}). For normalized perturbations, I took the norm over the whole parameter vector, including biases and embeddings, and set a lower limit of $10^{-12}$ on the denominator. The Shared method multiplies its history by 0.98 before adding the next mean gradient. The exponential moving average (EMA) starts at zero and combines 0.98 times its previous value with 0.02 times the current mean gradient. I used the same underlying optimizer for these controls and omitted privacy operations and adaptive preconditioning.
 
 \begin{table}[htbp]
 \centering\small
@@ -120,14 +124,18 @@ Smoothed SGD & Smooth labels toward uniformity & $0.1,0.2,0.3$\\
 \end{tabular}
 \end{table}
 
-Three additional schedules start with 200 ordinary updates and switch to smoothing 0.3 after update 400. During updates 201--400, the switch-only control continues SGD, B1 applies one-block EDL and the exact window applies full EDL. Both histories start empty at update 201, use $\alpha=0.25$ and are discarded after update 400. Momentum carries across transitions.
+I then compared three schedules that differ only during updates 201--400. All three begin with 200 ordinary updates. The switch-only control continues with SGD, the B1 schedule uses compressed EDL, and the exact window uses full EDL. Both EDL schedules start with empty histories at update 201 and use $\alpha=0.25$. After update 400, I discarded the histories and switched all three schedules to label smoothing of 0.3. Momentum carried over at each change.
 
 \subsection{Selection and outcomes}
-The experiment used two development seeds (27001--27002) and eight confirmation seeds (27101--27108). Unshifted accuracy was checked every 50 updates. Qualification required three consecutive validation accuracies of at least 99\% by update 4,000. The third check set the qualification time. After 200 more updates, validation and test both had to reach 99\% for a retained success. Development used validation alone. Only qualifying confirmation runs received a test evaluation.
+I used two seeds for development (27001--27002) and reserved eight for confirmation (27101--27108). Every 50 updates I measured accuracy with the ordinary, unshifted weights. A run \emph{qualified} when it reached at least 99\% validation accuracy on three consecutive checks by update 4,000. I recorded the third check as the qualification time.
 
-For each grid the selection rule maximized development successes, minimized the sum of qualification updates with 4,050 assigned to a miss, and then maximized final validation accuracy, assigning zero to numerical failures. Remaining ties followed grid order. The trainer locked the choices before confirmation and rotated the order of the twelve methods by five slots between seeds. The protocol was recorded locally before training and copied into the run log. It lacks an independent preregistration timestamp.
+Once a run qualified, I trained for another 200 updates. A \emph{retained success} required at least 99\% accuracy on both validation and test data at this later check. During development I used validation alone. I evaluated the test set only for qualifying confirmation runs.
 
-The primary comparison required a retained full EDL success and either a comparator failure or at least 1.10 times as many updates for the successful comparator. The rule required seven such wins in eight seeds against \emph{each} of SAM, 1-SAM, Fresh, Previous and Shared. The efficiency rule required B1 and the switch-only control to succeed on the same seed, with B1 using less time and less modeled work, on at least seven of eight seeds.
+Within each grid, I chose the setting with the most retained development successes. To break ties, I first minimized the sum of qualification updates, counting each miss as 4,050 updates. I then maximized final validation accuracy, assigning zero to numerical failures. Any remaining tie went to the first setting in grid order. The training script fixed these choices before confirmation and rotated the order of the twelve methods by five positions between seeds. I recorded the protocol locally before training, and the script copied it into the run log. There is no independent timestamp for preregistration.
+
+Before training, I set two criteria. The first concerned reliability. I counted a win for full EDL if it retained the target and its competitor either failed or needed at least 1.10 times as many updates to qualify. I required at least seven wins in eight seeds against \emph{each} of SAM, 1-SAM, Fresh, Previous and Shared.
+
+The second criterion concerned efficiency. On at least seven of eight seeds, B1 and the switch-only control both had to retain the target, with B1 taking less time and using fewer modeled operations.
 
 \subsection{Use of AI tools}
 The author used OpenAI Codex to search the literature, design and implement the experiments, run and interpret the comparisons, and draft the manuscript.
@@ -135,7 +143,7 @@ The author used OpenAI Codex to search the literature, design and implement the 
 \section{Grouped-pair results}
 \subsection{Qualification and retention}
 
-Only full EDL qualified. Five of its eight runs reached the validation target and all five maintained it at the delayed check. Three also passed the test threshold (Table~\ref{tab:seeds}). The two remaining test scores were six and nine correct predictions short of the required 3,727 out of 3,764. The three runs that never qualified have no test scores. All 96 confirmation runs remained finite.
+Full EDL was the only method to qualify. Five of its eight runs reached the validation target, and all five still met it 200 updates later. Three also passed the test threshold (Table~\ref{tab:seeds}). A run needed 3,727 correct answers on the 3,764 test pairs. Seeds 27102 and 27103 fell short by six and nine answers, respectively. The three runs that missed the validation deadline have no test scores. All 96 confirmation runs remained finite.
 
 \begin{table}[htbp]
 \centering\small
@@ -156,13 +164,13 @@ Seed & Qualified at & Last update & Validation (\%) & Test (\%) & Outcome\\
 \end{tabular*}
 \end{table}
 
-Full EDL earned three material wins against each of the five prespecified controls, below the seven required. These were the same three seeds in every comparison. The methods share splits and starting weights, so counting all fifteen wins as independent evidence would overstate the precision.
+Full EDL won on three seeds against each of the five controls, short of the seven required. The same three seeds accounted for all fifteen wins. Treating them as independent observations would overstate the evidence because the methods shared the same initial weights and data split within a seed.
 
-Neither B1 nor the switch-only control qualified on any seed. B1 therefore earned zero joint efficiency wins. The exact window also missed on all eight seeds. Restoring full history within the same short window did not recover the performance of continuous EDL.
+Neither B1 nor the switch-only control qualified on any of the eight seeds, so B1 recorded zero wins under the efficiency criterion. The exact window also missed on every seed. Keeping the full history during those 200 updates did not recover the performance of continuous EDL.
 
 \subsection{Performance at a common update count}
 
-Figure~\ref{fig:seeds}, plotted from the recorded runs using Matplotlib, compares performance at update 1,000 with terminal performance. At update 1,000, full EDL had higher validation accuracy than every comparator on every seed. Its lowest accuracy was 45.16\%. The highest across all other runs was 6.00\%. Terminal accuracies answer a different question because successful runs can stop earlier.
+Since runs could stop at different times, I also compared them at a point they all reached. At update 1,000, full EDL had higher validation accuracy than every other method on every seed. Its lowest score was 45.16\%, while the highest score across all other runs was 6.00\%. Figure~\ref{fig:seeds} shows this comparison alongside the final scores. I plotted both panels from the recorded runs using Matplotlib.
 
 \begin{figure}[htbp]
 \centering
@@ -170,11 +178,11 @@ Figure~\ref{fig:seeds}, plotted from the recorded runs using Matplotlib, compare
 \caption{Validation accuracy (\%) at update 1,000 (a) and the final check (b). Columns show the last two digits of seeds 27101--27108. Darker cells indicate higher accuracy. Outlines mark runs that retained at least 99\% on both held-out splits. Rounded validation values alone do not determine success}\label{fig:seeds}
 \end{figure}
 
-The eight initialization and split pairs are the replication units. Descriptive 95\% Wilson intervals \cite{wilson} for the success fraction span 13.7--69.4\% for full EDL and 0--32.4\% for each other method. These marginal intervals do not test paired differences. The 1,000-update summary and Wilson intervals were added during confirmation after frequent development misses. Neither affected selection or the prespecified decisions.
+I treated each seed, which fixed both the initial weights and the split, as one replicate. The 95\% Wilson intervals \cite{wilson} for the proportion of retained successes were 13.7--69.4\% for full EDL and 0--32.4\% for each other method. These intervals describe each method separately and do not test paired differences. I added the 1,000-update comparison and the intervals during confirmation after seeing how often development runs missed the target. Neither affected the settings or decision criteria.
 
 \section{Computational cost}
 
-Table~\ref{tab:cost} compares all methods at the same number of updates. Full EDL had a median validation accuracy of 59.92\% after 1,000 updates. The highest other median was 1.86\% for the exact window. Full EDL took a median 24.69 seconds for these updates compared with 1.08 seconds for ordinary SGD. Its dense per-example matrices also increased peak allocation substantially.
+The gap at update 1,000 came at a substantial cost. Full EDL reached a median validation accuracy of 59.92\%, compared with 1.86\% for the next best method, the exact window (Table~\ref{tab:cost}). But those updates took a median of 24.69 seconds with full EDL and 1.08 seconds with ordinary SGD. Storing a dense history for each example also raised peak memory use.
 
 \begin{table}[htbp]
 \centering\small
@@ -199,26 +207,26 @@ B1 window & 50 & 1.61 & 76.70 & 1.18 & 2.083 & 111.5\\
 \end{tabular*}
 \end{table}
 
-Among the three retained full EDL runs, the median qualification took 2,500 updates, 61.68 seconds and 11.15 trillion modeled operations. The median interval between observed fit and qualification was 2,400 updates. These conditional medians omit five unsuccessful seeds. No two methods succeeded on the same seed, so the planned paired bootstrap for time and work savings at equal quality is undefined.
+Among the three full EDL runs that passed both delayed checks, reaching the target took a median of 2,500 updates, 61.68 seconds and 11.15 trillion modeled operations. The median gap between fitting 99\% of the training set and qualifying was 2,400 updates. These estimates exclude five unsuccessful runs. The planned bootstrap required seeds on which both methods succeeded. With no such pairs, I could not estimate savings in time or work at equal accuracy.
 
 \subsection{Measurement and accounting}
 
-The study used PyTorch 2.14.0 with CUDA 13.0, deterministic operations and single precision on an NVIDIA GeForce RTX 5060 Laptop GPU. Synchronized time includes method-specific history allocation, updates and scheduled checks. Data placement, initial model copying, common momentum and target preparation, warm-up and the final test pass are excluded. Each method ran once per confirmation seed. Software thermal throttling occurred during development. Power and background activity were uncontrolled.
+I ran each method once per confirmation seed on an NVIDIA GeForce RTX 5060 Laptop GPU using PyTorch 2.14.0, CUDA 13.0, single precision and deterministic operations. I synchronized the GPU when measuring elapsed time. The timer covered allocation of each method's history, training updates and scheduled accuracy checks. It excluded data placement, the initial model copy, preparation of the shared momentum buffers and targets, warm-up and the final test pass. I observed software thermal throttling during development and did not control power or background activity.
 
-Let $D_w=256\cdot512+512\cdot97$ denote the two affine weight counts combined and $V=3{,}764$ the validation size. Through $t$ updates, the baseline matrix work in operations is
+To estimate the arithmetic cost independently of the timings, I counted matrix operations. The two affine layers have $D_w=256\cdot512+512\cdot97$ weights in total, and the validation set contains $V=3{,}764$ pairs. Including the checks every 50 updates gives the following baseline count through update $t$
 \begin{equation}
  D_w[6Nt + 2(N+V)\lfloor t/50\rfloor].
 \end{equation}
-Each multiply-add counts twice. Full EDL adds $7ND_w$ operations per active step for history reads and accumulation. SAM adds $6ND_w$. Fresh and 1-SAM add $4ND_w$ for the extra sample pass plus $5{,}508N$ for rank-one products. Previous adds the rank-one products after its first update, and B1 adds them during its window. The model omits most vector arithmetic, embedding scatter, nonlinear functions and memory traffic. It cannot predict elapsed time from matrix counts alone.
+I counted a multiply-add as two operations. Reading and updating the history adds $7ND_w$ operations per active step for full EDL. SAM adds $6ND_w$. Fresh and 1-SAM add $4ND_w$ for the extra pass over the examples and $5{,}508N$ for the rank-one products. Previous uses those products after its first update, and B1 uses them during its window. The estimate leaves out most vector arithmetic, embedding scatter, nonlinear functions and memory traffic. These omissions limit how well the operation counts can explain the timings.
 
 \section{Evidence from earlier experiments}
 \subsection{Ordered-pair splits}
 
-An earlier timing study used the same architecture and addition task but allowed reversed operands to fall in different partitions. Eight other seeds each contributed five rounds with rotating method order. For each seed, a conventional schedule needed at least four successes to qualify as a comparator. The eligible schedule with the shortest median time supplied both the timing and work reference.
+The result for B1 looks different in an earlier experiment on the same network and task. In that experiment, I split the ordered pairs directly, so the two orders of an addition could fall in different sets. I ran five rounds on each of eight other seeds, rotating the order of the methods. A conventional schedule had to succeed in at least four rounds to serve as a reference for that seed. I used the eligible schedule with the shortest median time as the reference for both time and arithmetic.
 
-B1 saved a median 34.7\% of elapsed time and 42.7\% of modeled arithmetic across seeds. It retained the target in all 40 runs but lost one round on time. The earlier work model also included extra B1 vector operations. The partition, comparison set and timing protocol differ from those of the grouped study.
+Across the eight seeds, B1 saved a median of 34.7\% in elapsed time and 42.7\% in modeled arithmetic. It retained the target in all 40 runs, although it took longer than the reference in one round. The earlier estimate included extra vector operations for B1. The split, choice of comparison methods and timing procedure also differed from the grouped experiment.
 
-Three further modular tasks used the same ordered-pair protocol and four seeds per condition (Table~\ref{tab:other}). Full EDL at $\alpha=0.25$ reached the validation target before both SGD variants in all 24 comparisons. It retained 99\% on validation and test 200 updates later in every case. Seeds recur across tasks and the smaller training set is nested within the larger one. The comparisons measure updates within one task family.
+I also tested full EDL with $\alpha=0.25$ on three other modular operations, using ordered-pair splits and four seeds per condition (Table~\ref{tab:other}). Full EDL reached the validation target before both SGD variants in all 24 comparisons. In every case, it still scored at least 99\% on both validation and test data 200 updates later. These comparisons concern update counts within a single family of tasks. I reused seeds across tasks, and the smaller training set was a subset of the larger one.
 
 \begin{table}[htbp]
 \centering\small
@@ -239,19 +247,25 @@ Sum of squares & 30\% & 400 & 500 & 600\\
 
 \subsection{Gradient direction and transfer}
 
-A separate experiment projected the difference between the B1 and ordinary gradients onto the subspace orthogonal to the ordinary gradient. Adding only this component to the ordinary gradient led to earlier qualification than conventional training, a random orthogonal correction of equal length and a length-matched rescaling in all 16 paired addition runs. Median qualification took 1,225 updates compared with 2,600 among the 14 random-direction hits. The decomposition requires two gradients. It identifies useful directional information without establishing how long a history is needed.
+One possible explanation for B1's earlier results is that it simply changed the size of the update. To examine this, I subtracted the ordinary gradient from the B1 gradient and kept only the part of the difference perpendicular to the ordinary gradient. I then added this component back to the ordinary gradient.
 
-On MNIST \cite{lecun}, B1 reached the absolute quality criteria for 1,000 and 10,000 training images in all 96 B1 trials across two intervention windows. Neither window saved both time and work against the fastest passing control in any round. On a one-layer modular transformer, EDL applied during updates 1,001--1,200 with $\alpha=0.25$ caused numerical failure on all four seeds. With $\alpha=0.0025$, EDL and its matched control with frozen diagonal preconditioning retained 99\% on the same three seeds. The median update saving on these pairs was zero. EDL took longer on all four runs.
+In all 16 paired addition runs, this update reached the target sooner than ordinary training, a random perpendicular correction of the same length and a rescaling of the ordinary gradient to the same total length. The median was 1,225 updates, compared with 2,600 among the 14 random-direction runs that qualified. The direction of the correction therefore mattered in this experiment. Computing it required two gradients, and the comparison leaves open how much history was needed to find it.
+
+On MNIST \cite{lecun}, I tried two windows with training sets of 1,000 and 10,000 images. B1 met the absolute quality targets in all 96 trials. Neither window saved both time and arithmetic relative to the fastest passing control in any round.
+
+On a one-layer transformer trained on modular addition, applying EDL at updates 1,001--1,200 with $\alpha=0.25$ led to numerical failure on all four seeds. Reducing the discount to $\alpha=0.0025$ kept the runs stable. EDL and the matched control with frozen diagonal preconditioning retained 99\% accuracy on the same three seeds. The median saving across these pairs was zero updates, and EDL took longer on all four runs.
 
 \section{Discussion}
-The difference between early accuracy and reliable completion matters here. Full EDL led at the common checkpoint even on the seeds that later missed the target. Conversely, two runs that passed three consecutive validation checks and stayed above the threshold on validation still fell just short on the delayed test. With eight seeds, the success probability remains imprecise.
+The run that reached the validation target first illustrates why I kept the delayed test in the evaluation. On seed 27103, full EDL qualified after 1,900 updates. Another 200 updates later, its validation accuracy was 99.23\%, but its test accuracy was 98.78\%. Seed 27105 took 3,100 updates to qualify and passed both checks. A comparison based on time to validation alone would have favored the first run. Two of the five qualifying runs fell short on the test set, and eight seeds leave considerable uncertainty about how often this will happen.
 
-The comparisons also leave multiple explanations open. Tuning a constant radius or scale cannot match a displacement whose length changes with the example and update. The shared control changes both indexing and normalization. Several development choices lie at a grid boundary. A more discriminating direction test would match the sample-wise displacement lengths throughout training. These results do not establish that long memory is necessary.
+What, then, did the history contribute? Full EDL led at update 1,000 even on the seeds that later missed the target. One feature of the method is that an example's past gradients determine both the direction and the size of its next displacement. The comparisons leave those effects partly entangled. A fixed radius cannot follow the changes in length across examples and updates. The shared control also changes normalization, and several of the selected settings were at the edge of the grid. To isolate direction more closely, I would match the displacement length for each example at each step while changing the direction. The present evidence leaves open whether a long history is necessary.
 
-Grouping removes direct exposure to a reversed pair, but it also changes which symbols and sums occur together. The earlier studies used different seeds and protocols. Identifying the effect of grouping itself would require a paired comparison that varies only the split policy. Likewise, the exact and compressed windows share a switch to label smoothing, while continuous EDL keeps the original loss and learning rate. Their difference cannot be attributed solely to compression.
+The short-window results help narrow down why B1 struggled on the grouped split. If compression alone explained the failure, keeping the full matrices over the same window might have restored the gain. It did not. Both short schedules stopped using the history after update 400 and changed the loss and learning rate, whereas full EDL continued throughout training. The comparison cannot separate these effects.
+
+I also cannot attribute the difference from the earlier timing study to operand order alone. Grouping removes exposure to the reversed pair, but it changes which operands and sums appear together in training. The studies used different seeds and evaluation procedures. To isolate the effect of grouping, I would compare the two split policies under the same training and evaluation protocol with paired initializations.
 
 \section{Conclusion}
-Full EDL improved validation accuracy per update on grouped modular addition, at considerable computational cost. Three of eight seeds met the retained target. Compression reduced memory use, but neither short intervention qualified. The evidence supports further study of how a sample's past gradients affect learning. It does not establish an equal-quality speedup or a general advantage across architectures.
+When I held out both orders of each test pair, full EDL gave the network a clear lead in validation accuracy after 1,000 updates. That lead came at a substantial cost, and only three of eight runs met the delayed accuracy requirement. Compressing the history reduced memory use, but neither short intervention qualified. The most useful question raised by these results is whether a cheaper update could preserve the change in gradient direction that helped on modular addition. The experiments leave open whether EDL can reach the same accuracy in less time or help across architectures.
 
 \section*{Statements and Declarations}
 \noindent\textbf{Funding.} This research received no external funding.\par
@@ -263,7 +277,7 @@ Full EDL improved validation accuracy per update on grouped modular addition, at
 \appendix
 \section{Reproduction and audit}
 \subsection{Development choices}
-Only one of 56 development runs satisfied both validation criteria. Full EDL with $\alpha=0.25$ qualified at 1,850 and 1,750 updates on the two development seeds. The latter finished at 98.96\%. For the other tunable methods all configurations missed the target, so mean terminal validation accuracy resolved selection (Table~\ref{tab:dev}).
+Only one of the 56 development runs passed both validation checks. With $\alpha=0.25$, full EDL qualified after 1,850 updates on the first seed and 1,750 on the second. The second run ended at 98.96\%, just below the threshold. Every setting of the other tunable methods missed the target, so their mean final validation accuracies determined the choices in Table~\ref{tab:dev}.
 
 \begin{table}[htbp]
 \centering\small
@@ -285,9 +299,9 @@ Smoothed SGD & 0.2 & 91.18 & 76.12\\
 \end{table}
 
 \subsection{Implementation checks}
-For each of the seven custom update rules, the reference flattened all parameters of a small network, differentiated cross-entropy independently at each displaced vector and updated the dense reference state. The inputs included repeated operands. Over five steps, the largest absolute parameter discrepancy in double precision was below $5\times10^{-14}$. A separate CPU check compared the new full implementation with the earlier trainer and verified agreement with B1 through the first single-observation correction.
+I checked all seven custom updates against a dense reference on a small network. The reference flattened the weights and differentiated cross-entropy separately at each displaced vector. Repeated operands tested the shared embedding. Over five updates in double precision, the largest absolute parameter difference was below $5\times10^{-14}$. A CPU test checked full EDL against the earlier trainer and verified agreement with B1 through the first correction based on a single observation.
 
-In the repository's \texttt{experiments} directory, \texttt{final\_compare.py} records the grid, protocol, choices and checks. Run \texttt{analyze\_final.py} to verify selection and reconstruct outcomes from raw counts. Reports 09, 16, 14, 10 and 17 document the earlier timing, operation, direction, image and transformer studies, respectively.
+Under \texttt{experiments}, \texttt{final\_compare.py} logs the protocol, grid, choices and checks. Run \texttt{analyze\_final.py} to verify selection and reconstruct outcomes. Reports 09, 16, 14, 10 and 17 cover timing, operations, directions, images and transformers, respectively.
 
 \section*{Supplementary information}
 \noindent\textbf{Online Resource 1.} Executable comparison and analysis code, recorded protocol, raw trajectories, individual run outcomes and summary statistics for grouped addition.
