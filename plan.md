@@ -27,7 +27,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | [Author versions and upload guide](output/submission/README.md). Both the [preprint](output/submission/arxiv/main.pdf) and [journal manuscript](output/submission/journal/main.pdf) preserve the negative decisions. The [original anonymous draft](output/pdf/edl.pdf) remains available. |
-| **Running jobs** | None. Plan 28 is complete. |
+| **Running jobs** | None. Plan 29 is complete. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
@@ -527,6 +527,14 @@ Details are in `docs/03` §8.
 Prepare two author-identified manuscripts from the Plan 27 study without retraining. Check current venue requirements, the submitted author identifiers, numerical consistency, citation order, rendered pages, and package contents. Preserve the anonymous draft and original evidence. Record unconfirmed declarations separately. No submission or public posting.
 
 **Outcome.** [Submission files](output/submission/README.md) and [build notes](docs/04_code_and_results_guide.md#27-plan-28-submission-files). Sole authorship, no external funding and no competing interests were confirmed. Both archive sources compiled to nine pages. The supplement passed its six tests and reproduced both negative decisions. Standard LaTeX was used because the recommended class download was unavailable. No files were submitted.
+
+---
+
+### Plan 29 — Shorten the AI disclosure (2027-01-02)
+
+Update the author copies and cover letter, rebuild both source archives and PDFs, and verify that the packaged versions agree. Preserve the experimental results and the description of how the comparisons were generated.
+
+**Outcome.** Updated Section 4.4, author contributions and the cover letter. Both nine-page PDFs contain the same revised disclosure. Verified both source archives and all 14 files in the [submission kit](output/EDL-submission-kit.zip). No new training or submission.
 
 ---
 

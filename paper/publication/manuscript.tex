@@ -124,7 +124,7 @@ For each grid the selection rule maximized development successes, minimized the 
 The primary comparison required a retained full EDL success and either a comparator failure or at least 1.10 times as many updates for the successful comparator. The rule required seven such wins in eight seeds against \emph{each} of SAM, 1-SAM, Fresh, Previous and Shared. The efficiency rule required B1 and the switch-only control to succeed on the same seed, with B1 using less time and less modeled work, on at least seven of eight seeds.
 
 \subsection{Use of AI tools}
-OpenAI Codex assisted with the literature search, study design, implementation and testing of the training and analysis code, execution of the experiments, interpretation of the outputs, and drafting and formatting of the manuscript. The numerical observations come from recorded model runs. The figure was plotted programmatically from the run data using Matplotlib. The author is responsible for the methods, results, citations and conclusions.
+The author used OpenAI Codex to write the paper, search the literature, generate and compare experimental results, and interpret the outputs. For the comparison, Codex helped design the study, wrote and tested code, and ran the experiments. The author performed the remaining work and takes full responsibility for the paper.
 
 \section{Grouped-pair results}
 \subsection{Qualification and retention}
@@ -149,7 +149,7 @@ Neither B1 nor the switch-only control qualified on any seed. B1 therefore earne
 
 \subsection{Performance at a common update count}
 
-Figure~\ref{fig:seeds} separates performance at update 1,000 from terminal performance. At update 1,000, full EDL had higher validation accuracy than every comparator on every seed. Its lowest accuracy was 45.16\%. The highest across all other runs was 6.00\%. Terminal accuracies answer a different question because successful runs can stop earlier.
+Figure~\ref{fig:seeds}, plotted from the recorded runs using Matplotlib, compares performance at update 1,000 with terminal performance. At update 1,000, full EDL had higher validation accuracy than every comparator on every seed. Its lowest accuracy was 45.16\%. The highest across all other runs was 6.00\%. Terminal accuracies answer a different question because successful runs can stop earlier.
 
 \begin{figure}[htbp]
 \centering
@@ -232,7 +232,7 @@ Full EDL improved validation accuracy per update on grouped modular addition, at
 \section*{Statements and Declarations}
 \noindent\textbf{Funding.} This research received no external funding.\par
 \noindent\textbf{Competing interests.} The author declares no competing interests.\par
-\noindent\textbf{Author contributions.} @@AUTHOR@@ is the sole and corresponding author and is responsible for the research design, analysis, interpretation and manuscript. The Methods section describes the assistance provided by OpenAI Codex.\par
+\noindent\textbf{Author contributions.} @@AUTHOR@@ is the sole and corresponding author. Section~4.4 describes the use of AI tools.\par
 \noindent\textbf{Ethics and consent.} This computational study used generated arithmetic examples and the existing MNIST benchmark. No participants were recruited and no new personal data were collected.\par
 \noindent\textbf{Data and code availability.} @@AVAILABILITY@@ The modular pairs are generated locally. MNIST images are not redistributed.
 
