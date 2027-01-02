@@ -1,0 +1,13 @@
+Echo-discounted learning for modular addition with held-out operand pairs
+Shaik Mohammed Navab Alisha
+Independent Researcher, Hyderabad, Telangana, India
+ORCID 0009-0006-9225-6549
+skmdnavabalisha@gmail.com
+
+Primary category: cs.LG
+
+Comments: Code and run data at https://github.com/anonymus-k-dot/echo-discounted-learning/tree/457747b4815c4567e921434268018d55ac9240f4
+
+Abstract
+
+A network can memorize training examples long before it learns a rule that generalizes. This study asks whether a separate gradient history for each example helps a network generalize to unseen operand pairs in modular addition. Echo-discounted learning (EDL) evaluates each gradient at weights shifted by a decayed sum of that example's earlier gradients. Twelve training rules were compared on addition modulo 97 using a shared-embedding neural network. Both orders of each operand pair were assigned to the same partition. Two development seeds determined the settings for eight paired confirmation seeds. Full EDL reached three consecutive 99% validation checks on five seeds. Three retained at least 99% accuracy on validation and test 200 updates later. No comparator qualified. At 1,000 updates, full EDL achieved 59.92% median validation accuracy, compared with 1.86% for the strongest alternative at that checkpoint. Median elapsed time was 24.69 seconds for full EDL and 1.08 seconds for ordinary gradient descent. Full EDL improved validation accuracy per update in this setting. Neither the prespecified reliability criterion nor the compressed method's efficiency criterion was met. The study could not establish a speedup at equal accuracy.

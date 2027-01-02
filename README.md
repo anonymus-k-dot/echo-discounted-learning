@@ -1,5 +1,7 @@
 # Echo-discounted learning (EDL)
 
+**Author manuscripts, 2 January 2027** · [arXiv version](output/submission/arxiv/main.pdf) · [SN Computer Science version](output/submission/journal/main.pdf) · [Source archives and submission guide](output/submission/README.md). Prepared for submission. No publication or acceptance is implied.
+
 **Research draft, 1 January 2027** · [PDF](output/pdf/edl.pdf) · [Editable manuscript](paper/edl.md) · [Final comparison](docs/24_comparison.md) · [Reproduction](docs/04_code_and_results_guide.md#26-plan-27-final-comparison-and-manuscript)
 
 On addition modulo 97 with both operand orders in the same partition, full EDL reached sustained 99% validation accuracy on 5/8 seeds. Three retained 99% on validation and test. None of eleven other methods qualified. Both planned criteria failed. Full EDL led by validation accuracy at 1,000 updates but cost substantially more time and memory. The earlier one-block timing advantage below applies to random ordered-pair splits.

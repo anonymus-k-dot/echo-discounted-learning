@@ -29,6 +29,7 @@ Contents:
 24. [Plan 25 redundancy checks](#24-plan-25-redundancy-checks)
 25. [Plan 26 peer gate probe](#25-plan-26-peer-gate-probe)
 26. [Plan 27 final comparison and manuscript](#26-plan-27-final-comparison-and-manuscript)
+27. [Plan 28 submission files](#27-plan-28-submission-files)
 
 ---
 
@@ -164,6 +165,19 @@ These are the commands as recorded. They were **not** re-run during the 2026-11-
 # EDL (6k steps, logged every 200)
 python experiments/e1_loo_grok.py --opt sgd --lr 1.0 --wd 0.02 --mode loo --alpha 0.25 --frac F --seed S --steps 6000 --every 200 --tag _conf
 ```
+
+## 27. Plan 28 submission files
+
+[build.py](../paper/publication/build.py) combines [the article template](../paper/publication/manuscript.tex), [the cover letter](../paper/publication/letter.tex) and the original Plan 27 CSV and JSON with author details. Run from the repository root using Python 3.11, Matplotlib and Tectonic. The TeX engine needs a populated bundle cache or network access on first use. These commands replace the derived manuscripts, figure PDFs, metadata and ZIPs under [output/submission](../output/submission/README.md). They do not retrain or upload anything.
+
+```powershell
+python -B paper/publication/build.py
+tectonic --untrusted output/submission/arxiv/main.tex
+tectonic --untrusted output/submission/journal/main.tex
+tectonic --untrusted output/submission/journal/cover-letter.tex
+```
+
+Each source ZIP contains a standalone main.tex and Fig1.pdf. The figure is drawn from the 96 confirmation rows, with outlines for retained successes. ESM_1.zip contains the primary experiment, its dependencies, six CPU tests, the scoring script, data and a file manifest. The full research archive is pinned at revision 457747b. The generated author copies include public correspondence information. The earlier Markdown/ReportLab workflow remains separate.
 
 ```bash
 # identity control (only at 0.2 and 0.15)

@@ -15,7 +15,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 
 ---
 
-## Current status (as of 2027-01-01)
+## Current status (as of 2027-01-02)
 
 | | |
 |---|---|
@@ -26,8 +26,8 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | **Paper scope** | [Direct comparisons](docs/24_comparison.md) show higher validation accuracy per update on grouped addition. Neither the reliability nor the B1 efficiency criterion passed. |
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
-| **Write-up** | [Eight-page draft](output/pdf/edl.pdf) and [editable source](paper/edl.md). The blog predates the comparative study. |
-| **Running jobs** | None. Plan 27 is complete. |
+| **Write-up** | [Author versions and upload guide](output/submission/README.md). Both the [preprint](output/submission/arxiv/main.pdf) and [journal manuscript](output/submission/journal/main.pdf) preserve the negative decisions. The [original anonymous draft](output/pdf/edl.pdf) remains available. |
+| **Running jobs** | None. Plan 28 is complete. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
@@ -522,9 +522,17 @@ Details are in `docs/03` §8.
 
 **Outcome (2027-01-01).** [Plan 27 results](docs/24_comparison.md) · [Evidence](results/final/) · [Draft](paper/edl.md). Completed 56 development and 96 confirmation runs. Full EDL qualified on 5/8 seeds and retained 3/8. No other method qualified. Both criteria failed. No paired equal-quality cost estimate exists. The 1,000-update and Wilson summaries were added during confirmation for description only. No further experiments are scheduled.
 
+### Plan 28 — Author versions for arXiv and SN Computer Science (2027-01-02)
+
+Prepare two author-identified manuscripts from the Plan 27 study without retraining. Check current venue requirements, the submitted author identifiers, numerical consistency, citation order, rendered pages, and package contents. Preserve the anonymous draft and original evidence. Record unconfirmed declarations separately. No submission or public posting.
+
+**Outcome.** [Submission files](output/submission/README.md) and [build notes](docs/04_code_and_results_guide.md#27-plan-28-submission-files). Sole authorship, no external funding and no competing interests were confirmed. Both archive sources compiled to nine pages. The supplement passed its six tests and reproduced both negative decisions. Standard LaTeX was used because the recommended class download was unavailable. No files were submitted.
+
+---
+
 ## Open work, in priority order
 
-**Paper review.** Verify authorship and contributions, choose a venue and apply its formatting and disclosure requirements. Refresh the related-work search including the unresolved GCAM lead before any priority claim. Keep the negative decisions and conditional nature of the original timing evidence visible.
+**Paper review.** Author review of final text and disclosures, arXiv license selection, and portal submission are pending. The unresolved GCAM lead precludes a priority claim.
 
 **Deferred research.** The remaining ideas below are outside the manuscript. [Check the one-update intervention](docs/23_gate_return.md#5-cost-and-a-finite-decision) against explicit matrices, matched scaling, wrong assignment and fresh perturbation if that direction is reopened.
 
