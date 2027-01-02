@@ -27,7 +27,7 @@ Pre-registered plans (`docs/01` §5, `docs/02`) stay frozen in their own documen
 | **Main result** | Done. The pre-registered confirmatory test passed 6/6 criteria on 4 fresh seeds (`docs/02`, `docs/03` §3). |
 | **Generality** | Replicated on [three additional modular tasks](docs/16_operations.md) with the same MLP. No consistent MNIST efficiency benefit or advantage on the tested one-layer transformer (`docs/03` §8). |
 | **Write-up** | [Author versions and upload guide](output/submission/README.md). Both the [preprint](output/submission/arxiv/main.pdf) and [journal manuscript](output/submission/journal/main.pdf) preserve the negative decisions. The [original anonymous draft](output/pdf/edl.pdf) remains available. |
-| **Running jobs** | None. Plan 29 is complete. |
+| **Running jobs** | None. Plan 30 is complete. |
 | **Repository** | Branch `main`. The initial experiments and their registration were committed together in `ab4a493`. Git history does not establish their order. |
 
 ### Where to find things
@@ -535,6 +535,14 @@ Prepare two author-identified manuscripts from the Plan 27 study without retrain
 Update the author copies and cover letter, rebuild both source archives and PDFs, and verify that the packaged versions agree. Preserve the experimental results and the description of how the comparisons were generated.
 
 **Outcome.** Updated Section 4.4, author contributions and the cover letter. Both nine-page PDFs contain the same revised disclosure. Verified both source archives and all 14 files in the [submission kit](output/EDL-submission-kit.zip). No new training or submission.
+
+---
+
+### Plan 30 — Condense Section 4.4 (2027-01-02)
+
+Use one sentence for the AI disclosure. Rebuild both manuscripts and check the source archives and submission kit against the revised text. Leave the research and other sections unchanged.
+
+**Outcome.** Only Section 4.4 changed in each manuscript. Verified the text and layout in both nine-page PDFs, the two source archives and all 14 files in the [submission kit](output/EDL-submission-kit.zip).
 
 ---
 
